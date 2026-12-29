@@ -100,6 +100,7 @@ const Projects = () => {
                   <img
                     src={project.image}
                     alt={project.title}
+                    loading="lazy"
                     className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                   />
                   <div className="absolute top-2 right-2 bg-black/60 backdrop-blur-md px-2 py-0.5 rounded-none text-[10px] font-medium text-white">
@@ -113,6 +114,7 @@ const Projects = () => {
                         href={project.link}
                         target="_blank"
                         rel="noreferrer"
+                        aria-label={`Open ${project.title}`}
                         className="p-2 bg-white text-black rounded-none hover:scale-110 transition-transform"
                       >
                         <BiLinkExternal size={16} />
@@ -120,6 +122,7 @@ const Projects = () => {
                     ) : (
                       <Link
                         to={project.link}
+                        aria-label={`View details for ${project.title}`}
                         className="p-2 bg-white text-black rounded-none hover:scale-110 transition-transform"
                       >
                         <BiCodeAlt size={16} />

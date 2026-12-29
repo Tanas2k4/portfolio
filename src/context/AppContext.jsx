@@ -124,7 +124,7 @@ export const AppProvider = ({ children }) => {
       zeinIDEFeature6:
         "Integrated an AI assistant to support developers with coding guidance and problem-solving suggestions without directly generating code.",
       zeinIDESummary:
-        "HUTECH IDE is a customized fork of Zein IDE, built on Eclipse Theia. It runs on both browser and desktop, supports C/C++, Java, and Python, and includes syntax highlighting, error display, debugging, and theme options. The platform is tailored for HUTECH University students to make coding and learning more convenient.",
+        "Zein IDE is a modular, customizable IDE built on Eclipse Theia that runs on both browser and desktop. It supports C/C++, Java, and Python with syntax highlighting, error display, debugging, theme options, and an AI coding assistant, and serves as the foundation for HUTECH IDE.",
       // HUTECH IDE
       hutechIDESubtitle:
         "A specialized IDE platform for HUTECH students to practice coding",
@@ -165,7 +165,7 @@ export const AppProvider = ({ children }) => {
           >
             Rookwork
           </a>
-          Sinh viên năm cuối ngành Kỹ thuật Phần mềm, sử dụng Linux làm hệ điều
+          . Sinh viên năm cuối ngành Kỹ thuật Phần mềm, sử dụng Linux làm hệ điều
           hành chính và tập trung phát triển backend với .NET và Spring
           Boot.{" "}
         </>

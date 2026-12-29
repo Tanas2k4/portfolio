@@ -3,6 +3,7 @@ import { useApp } from "../context/AppContext";
 import { BiRightArrowAlt, BiLinkExternal, BiArrowBack } from "react-icons/bi";
 import Button from "./ui/Button";
 import { marked } from "marked";
+import { updateSEO } from "../utils/seo";
 
 const DEVTO_USERNAME = "tanas2k4";
 
@@ -84,6 +85,28 @@ const Blog = () => {
     fetchDetail();
   }, [activePostId]);
 
+  useEffect(() => {
+    if (activePost) {
+      updateSEO({
+        title: `${activePost.title} | Trần Trọng Tấn`,
+        description: activePost.description || activePost.title,
+        path: "/",
+        lang: language,
+        type: "article",
+      });
+    } else if (!activePostId) {
+      updateSEO({
+        title: "Blog | Trần Trọng Tấn",
+        description:
+          language === "vi"
+            ? "Bài viết kỹ thuật và chia sẻ về lập trình backend, .NET, Spring Boot và Linux của Trần Trọng Tấn."
+            : "Technical articles and notes on backend development, .NET, Spring Boot, and Linux by Trần Trọng Tấn.",
+        path: "/",
+        lang: language,
+      });
+    }
+  }, [activePost, activePostId, language]);
+
   // Lọc bài viết dựa theo tag và ngôn ngữ chọn
   const filteredBlogs = blogsList.filter((blog) => {
     const hasViTag = blog.tags?.some(t => t.toLowerCase() === "vi" || t.toLowerCase() === "vietnamese");
@@ -141,9 +164,9 @@ const Blog = () => {
               )}
 
               {/* Title & Metadata */}
-              <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-neutral-900 mb-4 leading-tight">
+              <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-neutral-900 mb-4 leading-tight">
                 {activePost.title}
-              </h1>
+              </h2>
 
               <div className="flex flex-wrap items-center gap-4 text-xs font-mono text-neutral-400 mb-8 pb-4 border-b border-neutral-100">
                 <span>
@@ -202,9 +225,9 @@ const Blog = () => {
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-8">
           <div>
-            <h1 className="text-2xl text-neutral-900 tracking-wide leading-none">
+            <h2 className="text-2xl text-neutral-900 tracking-wide leading-none">
               {t.myBlog}
-            </h1>
+            </h2>
           </div>
 
           {/* Toggle View button */}

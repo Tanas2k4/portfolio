@@ -1,9 +1,11 @@
 import { useState, useEffect } from "react";
+import { useLocation } from "react-router-dom";
 import { useAutoAnimate } from "@formkit/auto-animate/react";
 import { BiChevronLeft, BiChevronRight, BiLinkExternal } from "react-icons/bi";
 import { BsGithub } from "react-icons/bs";
 import { useApp } from "../context/AppContext";
 import { getTechStyle } from "../utils/techStyles";
+import { updateSEO } from "../utils/seo";
 import Button from "./ui/Button";
 
 const ProjectLayout = ({
@@ -20,7 +22,17 @@ const ProjectLayout = ({
 }) => {
   const [activeSection, setActiveSection] = useState("overview");
   const { language, t } = useApp();
+  const { pathname } = useLocation();
   const [parent] = useAutoAnimate();
+
+  useEffect(() => {
+    updateSEO({
+      title: `${title} | Trần Trọng Tấn`,
+      description: description || subtitle,
+      path: pathname,
+      lang: language,
+    });
+  }, [title, subtitle, description, pathname, language]);
 
   const scrollToSection = (sectionId) => {
     const element = document.getElementById(sectionId);
@@ -70,7 +82,7 @@ const ProjectLayout = ({
       className="min-h-screen w-full bg-[#f6f4ee] text-neutral-850"
       style={{ fontFamily: language === "vi" ? "Inter, sans-serif" : "inherit" }}
     >
-      <div className="w-full max-w-4xl mx-auto px-6 md:px-8 py-8 md:py-12" ref={parent}>
+      <main className="w-full max-w-4xl mx-auto px-6 md:px-8 py-8 md:py-12" ref={parent}>
         {/* Project Header with Subtle Bottom Border */}
         <div className="pb-6 mb-8 border-b border-neutral-300/60">
           <div className="flex flex-col md:flex-row md:items-start justify-between gap-6">
@@ -142,9 +154,9 @@ const ProjectLayout = ({
         {/* Overview Section */}
         <section id="overview" className="mb-12 scroll-mt-28">
           <div className="flex items-center gap-2 mb-3">
-            <span className="text-xs font-mono text-neutral-500 font-semibold">
+            <h2 className="text-xs font-mono text-neutral-500 font-semibold">
               {language === "en" ? "01 / Overview" : "01 / Tổng quan"}
-            </span>
+            </h2>
           </div>
           <p className="text-sm sm:text-base leading-relaxed text-neutral-700">
             {description}
@@ -167,9 +179,9 @@ const ProjectLayout = ({
         {technologies.length > 0 && (
           <section id="tech-stack" className="mb-12 scroll-mt-28">
             <div className="flex items-center gap-2 mb-4">
-              <span className="text-xs font-mono text-neutral-500 font-semibold">
+              <h2 className="text-xs font-mono text-neutral-500 font-semibold">
                 {language === "en" ? "02 / Tech Stack" : "02 / Công nghệ"}
-              </span>
+              </h2>
             </div>
             <div className="flex flex-wrap gap-2">
               {technologies.map((tech) => (
@@ -190,9 +202,9 @@ const ProjectLayout = ({
         {features.length > 0 && (
           <section id="key-features" className="mb-12 scroll-mt-28">
             <div className="flex items-center gap-2 mb-4">
-              <span className="text-xs font-mono text-neutral-500 font-semibold">
+              <h2 className="text-xs font-mono text-neutral-500 font-semibold">
                 {language === "en" ? "03 / Key Features" : "03 / Tính năng chính"}
-              </span>
+              </h2>
             </div>
             <div className="border-l border-neutral-300/80 pl-4 sm:pl-5 space-y-1">
               {features.map((feature, index) => (
@@ -216,9 +228,9 @@ const ProjectLayout = ({
         {images.length > 0 && (
           <section id="screenshots" className="mb-12 scroll-mt-28">
             <div className="flex items-center gap-2 mb-4">
-              <span className="text-xs font-mono text-neutral-500 font-semibold">
+              <h2 className="text-xs font-mono text-neutral-500 font-semibold">
                 {language === "en" ? "04 / Screenshots" : "04 / Hình ảnh"}
-              </span>
+              </h2>
             </div>
             <div className="space-y-6">
               {images.map((img, idx) => (
@@ -227,6 +239,7 @@ const ProjectLayout = ({
                     <img
                       src={img.src}
                       alt={img.alt || `${title} screenshot`}
+                      loading="lazy"
                       className="w-full h-auto object-cover transition-transform duration-500 group-hover:scale-[1.01]"
                     />
                   </div>
@@ -273,7 +286,7 @@ const ProjectLayout = ({
             )}
           </div>
         )}
-      </div>
+      </main>
     </div>
   );
 };

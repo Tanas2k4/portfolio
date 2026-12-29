@@ -7,11 +7,12 @@ import { useAutoAnimate } from "@formkit/auto-animate/react";
 import { useState } from "react";
 import { IoCloseOutline } from "react-icons/io5";
 
-import cc1 from "../../public/cv/cc1.pdf";
-import cc2 from "../../public/cv/cc2.pdf";
-import cc3 from "../../public/cv/cc3.pdf";
 import aw from "../assets/aw.png";
 import aw1 from "../assets/aw1.png";
+
+const cc1 = "/cv/cc1.pdf";
+const cc2 = "/cv/cc2.pdf";
+const cc3 = "/cv/cc3.pdf";
 
 const Intro = ({ setActiveTab }) => {
   const { language, t } = useApp();
@@ -37,7 +38,7 @@ const Intro = ({ setActiveTab }) => {
         },
         {
           name: "HDBank Hackathon 2024",
-          date: "2023",
+          date: "2024",
           image: aw1,
         },
       ],
@@ -74,10 +75,10 @@ const Intro = ({ setActiveTab }) => {
       }}
     >
       <div className="w-full ">
-        {/* Name Title */}
-        <h1 className="text-2xl  text-neutral-800 tracking-wide leading-none ">
+        {/* Section Title */}
+        <h2 className="text-2xl  text-neutral-800 tracking-wide leading-none ">
           Summary
-        </h1>
+        </h2>
 
         {/* Bio Paragraph (Blockquote style with vertical left border) */}
         <div className="pl-5 border-l-4 border-neutral-300 my-4">
@@ -94,6 +95,7 @@ const Intro = ({ setActiveTab }) => {
             target="_blank"
             rel="noreferrer"
             title="GitHub Profile"
+            aria-label="GitHub Profile"
           >
             <BsGithub size={36} />
           </a>
@@ -103,6 +105,7 @@ const Intro = ({ setActiveTab }) => {
             target="_blank"
             rel="noreferrer"
             title="LinkedIn Profile"
+            aria-label="LinkedIn Profile"
           >
             <BsLinkedin size={36} />
           </a>
@@ -112,6 +115,7 @@ const Intro = ({ setActiveTab }) => {
             target="_blank"
             rel="noreferrer"
             title="Zalo Chat"
+            aria-label="Zalo Chat"
             className="p-1.5 bg-black text-white rounded-sm"
           >
             <SiZalo size={25} />
@@ -198,6 +202,7 @@ const Intro = ({ setActiveTab }) => {
                           <img
                             src={item.image}
                             alt={item.name}
+                            loading="lazy"
                             className="w-full h-full object-contain"
                           />
                         )}

@@ -61,9 +61,9 @@ const Contact = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-12 lg:gap-16">
           {/* Left Column: Contact details */}
           <div className="flex flex-col justify-start">
-            <h1 className="text-2xl text-neutral-900 tracking-wide leading-none mb-6 ">
+            <h2 className="text-2xl text-neutral-900 tracking-wide leading-none mb-6 ">
               {t.getInTouch}
-            </h1>
+            </h2>
             <p className="text-base leading-relaxed mb-10 text-neutral-600">
               {t.contactDescription}
             </p>
