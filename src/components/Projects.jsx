@@ -93,10 +93,10 @@ const Projects = () => {
             {projectsData.map((project) => (
               <div
                 key={project.title}
-                className="group flex flex-col md:flex-row gap-6 p-4 border border-neutral-200/60 bg-white transition-all duration-350 hover:border-neutral-400"
+                className="group flex flex-col md:flex-row gap-6 p-4 border theme-card transition-all duration-350 hover:border-[var(--text-muted)]"
               >
                 {/* Thumbnail Box */}
-                <div className="relative w-full md:w-48 aspect-video md:aspect-auto md:h-28 overflow-hidden bg-neutral-105 border border-neutral-200 flex-shrink-0">
+                <div className="relative w-full md:w-48 aspect-video md:aspect-auto md:h-28 overflow-hidden bg-[var(--bg-secondary)] border border-[var(--border-subtle)] flex-shrink-0">
                   <img
                     src={project.image}
                     alt={project.title}
@@ -134,10 +134,10 @@ const Projects = () => {
                 {/* Content Info */}
                 <div className="flex-1 flex flex-col justify-between py-0.5">
                   <div>
-                    <h3 className="text-lg font-bold mb-1 tracking-tight group-hover:opacity-85 transition-opacity text-neutral-900">
+                    <h3 className="text-lg font-bold mb-1 tracking-tight group-hover:opacity-85 transition-opacity text-[var(--text-primary)]">
                       {project.title}
                     </h3>
-                    <p className="text-sm mb-4 leading-relaxed text-neutral-600 max-w-2xl">
+                    <p className="text-sm mb-4 leading-relaxed text-[var(--text-secondary)] max-w-2xl">
                       {project.descriptionKey
                         ? t[project.descriptionKey]
                         : project.description}
@@ -164,7 +164,7 @@ const Projects = () => {
                           href={project.link}
                           target="_blank"
                           rel="noreferrer"
-                          className="inline-flex items-center gap-1 text-xs font-semibold text-neutral-800 hover:text-black hover:underline"
+                          className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--text-primary)] hover:underline"
                         >
                           <span>{t.viewDetails}</span>
                           <BiLinkExternal />
@@ -172,7 +172,7 @@ const Projects = () => {
                       ) : (
                         <Link
                           to={project.link}
-                          className="inline-flex items-center gap-1 text-xs font-semibold text-neutral-800 hover:text-black hover:underline"
+                          className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--text-primary)] hover:underline"
                         >
                           <span>{t.viewDetails}</span>
                           <BiLinkExternal />

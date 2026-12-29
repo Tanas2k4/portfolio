@@ -84,6 +84,18 @@
       }
     </script>
 
+    <!-- Apply initial Light/Dark theme before paint (saved choice or local time 18:00-05:59 -> dark) -->
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem("theme");
+          var h = new Date().getHours();
+          var theme = saved === "dark" || saved === "light" ? saved : (h >= 18 || h < 6 ? "dark" : "light");
+          document.documentElement.setAttribute("data-theme", theme);
+        } catch (e) {}
+      })();
+    </script>
+
     <!-- Single Page Apps for GitHub Pages (restore URL from 404.html redirect) -->
     <script>
       (function (l) {

@@ -11,11 +11,337 @@
   :root {
     --bg-primary: #f6f4ee;
     --bg-secondary: #eeeae0;
-    --bg-card: #fdfcf9;
+    --bg-card: #ffffff;
+    --bg-card-soft: rgba(255, 255, 255, 0.55);
+    --bg-header: rgba(246, 244, 238, 0.9);
     --text-primary: #171717;
     --text-secondary: #525252;
-    --border-primary: #e5e0d3;
+    --text-muted: #737373;
+    --border-primary: rgba(212, 208, 197, 0.85);
+    --border-subtle: rgba(229, 224, 211, 0.75);
     --accent-color: #000000;
+    --accent-invert: #ffffff;
+    --warm-glow: #f5b942;
+    --bg-radial: radial-gradient(ellipse 80% 80% at 50% -20%, rgba(120, 119, 198, 0.08), rgba(246, 244, 238, 0));
+  }
+
+  [data-theme="dark"] {
+    --bg-primary: #0e131d;
+    --bg-secondary: #151c29;
+    --bg-card: #172030;
+    --bg-card-soft: rgba(23, 32, 48, 0.65);
+    --bg-header: rgba(14, 19, 29, 0.88);
+    --text-primary: #edf2f8;
+    --text-secondary: #aeb9cc;
+    --text-muted: #7e8ca3;
+    --border-primary: rgba(63, 77, 102, 0.7);
+    --border-subtle: rgba(45, 56, 77, 0.75);
+    --accent-color: #edf2f8;
+    --accent-invert: #0e131d;
+    --warm-glow: #ffd166;
+    --bg-radial: radial-gradient(ellipse 80% 80% at 50% -20%, rgba(56, 78, 128, 0.22), rgba(14, 19, 29, 0));
+  }
+
+  html,
+  body {
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    transition: background-color 0.45s ease, color 0.35s ease;
+  }
+}
+
+.theme-surface {
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  transition: background-color 0.45s ease, color 0.35s ease, border-color 0.35s ease;
+}
+
+.theme-card {
+  background-color: var(--bg-card);
+  border-color: var(--border-subtle);
+  color: var(--text-primary);
+  transition: background-color 0.45s ease, color 0.35s ease, border-color 0.35s ease;
+}
+
+/* Dark theme adjustments for markdown blog content */
+[data-theme="dark"] .blog-content {
+  color: #cbd5e1;
+}
+[data-theme="dark"] .blog-content h1,
+[data-theme="dark"] .blog-content h2,
+[data-theme="dark"] .blog-content h3,
+[data-theme="dark"] .blog-content h4 {
+  color: #f1f5f9;
+}
+[data-theme="dark"] .blog-content pre,
+[data-theme="dark"] .blog-content code {
+  background-color: #1e293b !important;
+  border-color: #334155 !important;
+  color: #e2e8f0;
+}
+[data-theme="dark"] .blog-content blockquote {
+  border-left-color: #475569 !important;
+  color: #94a3b8 !important;
+}
+[data-theme="dark"] .blog-content img {
+  border-color: #334155 !important;
+}
+
+/* Dark theme adjustments for animated ripple buttons */
+[data-theme="dark"] .btn-ripple {
+  border-color: #e2e8f0;
+}
+[data-theme="dark"] .btn-ripple-dark {
+  background-color: #e2e8f0;
+  color: #0e131d;
+}
+[data-theme="dark"] .btn-ripple-dark::before {
+  background-color: #0e131d;
+}
+[data-theme="dark"] .btn-ripple-dark:hover {
+  color: #e2e8f0;
+}
+[data-theme="dark"] .btn-ripple-light {
+  background-color: #172030;
+  color: #e2e8f0;
+}
+[data-theme="dark"] .btn-ripple-light::before {
+  background-color: #e2e8f0;
+}
+[data-theme="dark"] .btn-ripple-light:hover {
+  color: #0e131d;
+}
+
+/* Winter Scene Animations */
+@keyframes winter-twinkle {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.4;
+    transform: scale(0.82);
+  }
+}
+
+@keyframes winter-star-pulse {
+  0%, 100% {
+    opacity: 0.95;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.72;
+    transform: scale(1.08);
+  }
+}
+
+@keyframes winter-lamp-pulse {
+  0%, 100% {
+    opacity: 0.96;
+  }
+  50% {
+    opacity: 0.86;
+  }
+}
+
+@keyframes winter-reindeer-a {
+  0%, 100% {
+    transform: rotate(-18deg);
+  }
+  50% {
+    transform: rotate(22deg);
+  }
+}
+
+@keyframes winter-reindeer-b {
+  0%, 100% {
+    transform: rotate(22deg);
+  }
+  50% {
+    transform: rotate(-18deg);
+  }
+}
+
+@keyframes winter-sleigh-bob {
+  0%, 100% {
+    transform: translateY(0px) rotate(-0.8deg);
+  }
+  50% {
+    transform: translateY(-4px) rotate(1.1deg);
+  }
+}
+
+@keyframes winter-santa-step-a {
+  0%, 100% {
+    transform: rotate(-24deg);
+  }
+  50% {
+    transform: rotate(24deg);
+  }
+}
+
+@keyframes winter-santa-step-b {
+  0%, 100% {
+    transform: rotate(24deg);
+  }
+  50% {
+    transform: rotate(-24deg);
+  }
+}
+
+@keyframes winter-santa-wave {
+  0%, 100% {
+    transform: rotate(-18deg);
+  }
+  50% {
+    transform: rotate(20deg);
+  }
+}
+
+@keyframes winter-chute-sway {
+  0%, 100% {
+    transform: rotate(-7deg);
+  }
+  50% {
+    transform: rotate(7deg);
+  }
+}
+
+@keyframes winter-banner-stars {
+  0%, 100% {
+    opacity: 0.85;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@keyframes winter-music-note {
+  0% {
+    opacity: 0;
+    transform: translateY(4px) scale(0.7);
+  }
+  20% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-28px) translateX(6px) scale(1.1);
+  }
+}
+
+@keyframes winter-music-wobble {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(-1.6deg);
+  }
+  75% {
+    transform: rotate(1.6deg);
+  }
+}
+
+@keyframes winter-key-spin {
+  0%, 100% {
+    transform: scaleY(1);
+  }
+  50% {
+    transform: scaleY(0.26);
+  }
+}
+
+.winter-twinkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: winter-twinkle 2.2s ease-in-out infinite;
+}
+
+.winter-star-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: winter-star-pulse 2.8s ease-in-out infinite;
+}
+
+.winter-lamp-glow {
+  animation: winter-lamp-pulse 3.6s ease-in-out infinite;
+}
+
+.winter-leg-a {
+  transform-box: fill-box;
+  transform-origin: top center;
+  animation: winter-reindeer-a 0.42s ease-in-out infinite;
+}
+
+.winter-leg-b {
+  transform-box: fill-box;
+  transform-origin: top center;
+  animation: winter-reindeer-b 0.42s ease-in-out infinite;
+}
+
+.winter-sleigh-bob {
+  animation: winter-sleigh-bob 1.5s ease-in-out infinite;
+}
+
+.winter-santa-leg-a {
+  transform-box: fill-box;
+  transform-origin: top center;
+  animation: winter-santa-step-a 0.38s ease-in-out infinite;
+}
+
+.winter-santa-leg-b {
+  transform-box: fill-box;
+  transform-origin: top center;
+  animation: winter-santa-step-b 0.38s ease-in-out infinite;
+}
+
+.winter-santa-wave {
+  transform-box: fill-box;
+  transform-origin: bottom left;
+  animation: winter-santa-wave 0.6s ease-in-out infinite;
+}
+
+.winter-chute-sway {
+  transform-origin: bottom center;
+  animation: winter-chute-sway 1.4s ease-in-out infinite;
+}
+
+.winter-music-note {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: winter-music-note 2.1s ease-out infinite;
+}
+
+.winter-music-wobble {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: winter-music-wobble 0.85s ease-in-out infinite;
+}
+
+.winter-key-spin {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: winter-key-spin 0.95s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .winter-twinkle,
+  .winter-star-pulse,
+  .winter-lamp-glow,
+  .winter-leg-a,
+  .winter-leg-b,
+  .winter-sleigh-bob,
+  .winter-santa-leg-a,
+  .winter-santa-leg-b,
+  .winter-santa-wave,
+  .winter-chute-sway,
+  .winter-music-note,
+  .winter-music-wobble,
+  .winter-key-spin {
+    animation: none !important;
   }
 }
 

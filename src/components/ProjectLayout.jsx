@@ -79,19 +79,19 @@ const ProjectLayout = ({
 
   return (
     <div
-      className="min-h-screen w-full bg-[#f6f4ee] text-neutral-850"
+      className="min-h-screen w-full theme-surface"
       style={{ fontFamily: language === "vi" ? "Inter, sans-serif" : "inherit" }}
     >
       <main className="w-full max-w-4xl mx-auto px-6 md:px-8 py-8 md:py-12" ref={parent}>
         {/* Project Header with Subtle Bottom Border */}
-        <div className="pb-6 mb-8 border-b border-neutral-300/60">
+        <div className="pb-6 mb-8 border-b border-[var(--border-primary)]">
           <div className="flex flex-col md:flex-row md:items-start justify-between gap-6">
             <div>
-              <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-neutral-900">
+              <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-[var(--text-primary)]">
                 {title}
               </h1>
               {subtitle && (
-                <p className="text-sm sm:text-base text-neutral-500 font-normal leading-relaxed mt-2 max-w-2xl">
+                <p className="text-sm sm:text-base text-[var(--text-muted)] font-normal leading-relaxed mt-2 max-w-2xl">
                   {subtitle}
                 </p>
               )}
@@ -130,7 +130,7 @@ const ProjectLayout = ({
         </div>
 
         {/* Navigation Tabs with Subtle Underline Border */}
-        <div className="mb-10 border-b border-neutral-200/80">
+        <div className="mb-10 border-b border-[var(--border-subtle)]">
           <nav className="flex gap-4 sm:gap-6 overflow-x-auto no-scrollbar pb-1">
             {navItems.map((item) => (
               <button
@@ -138,13 +138,13 @@ const ProjectLayout = ({
                 onClick={() => scrollToSection(item.id)}
                 className={`px-2 py-1 text-xs md:text-sm font-medium tracking-wide transition-all cursor-pointer select-none relative border-none bg-transparent ${
                   activeSection === item.id
-                    ? "text-black font-semibold"
-                    : "text-neutral-500 font-normal hover:text-neutral-900"
+                    ? "text-[var(--text-primary)] font-semibold"
+                    : "text-[var(--text-muted)] font-normal hover:text-[var(--text-primary)]"
                 }`}
               >
                 {item.label}
                 {activeSection === item.id && (
-                  <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-neutral-900" />
+                  <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-[var(--text-primary)]" />
                 )}
               </button>
             ))}
@@ -154,21 +154,21 @@ const ProjectLayout = ({
         {/* Overview Section */}
         <section id="overview" className="mb-12 scroll-mt-28">
           <div className="flex items-center gap-2 mb-3">
-            <h2 className="text-xs font-mono text-neutral-500 font-semibold">
+            <h2 className="text-xs font-mono text-[var(--text-muted)] font-semibold">
               {language === "en" ? "01 / Overview" : "01 / Tổng quan"}
             </h2>
           </div>
-          <p className="text-sm sm:text-base leading-relaxed text-neutral-700">
+          <p className="text-sm sm:text-base leading-relaxed text-[var(--text-secondary)]">
             {description}
           </p>
 
           {/* Overall Summary with Elegant Left Border Accent */}
           {summaryText && (
-            <div className="mt-6 pl-4 border-l-2 border-neutral-800 py-1 bg-white/40 border border-neutral-200/40 p-4">
-              <h3 className="text-xs font-mono font-semibold text-neutral-900 mb-1.5">
+            <div className="mt-6 pl-4 border-l-2 border-[var(--text-primary)] py-1 bg-[var(--bg-card-soft)] border border-[var(--border-subtle)] p-4">
+              <h3 className="text-xs font-mono font-semibold text-[var(--text-primary)] mb-1.5">
                 {t.overallSummary || "Overall Summary"}
               </h3>
-              <p className="text-xs sm:text-sm leading-relaxed text-neutral-600">
+              <p className="text-xs sm:text-sm leading-relaxed text-[var(--text-secondary)]">
                 {summaryText}
               </p>
             </div>
@@ -179,7 +179,7 @@ const ProjectLayout = ({
         {technologies.length > 0 && (
           <section id="tech-stack" className="mb-12 scroll-mt-28">
             <div className="flex items-center gap-2 mb-4">
-              <h2 className="text-xs font-mono text-neutral-500 font-semibold">
+              <h2 className="text-xs font-mono text-[var(--text-muted)] font-semibold">
                 {language === "en" ? "02 / Tech Stack" : "02 / Công nghệ"}
               </h2>
             </div>
@@ -202,20 +202,20 @@ const ProjectLayout = ({
         {features.length > 0 && (
           <section id="key-features" className="mb-12 scroll-mt-28">
             <div className="flex items-center gap-2 mb-4">
-              <h2 className="text-xs font-mono text-neutral-500 font-semibold">
+              <h2 className="text-xs font-mono text-[var(--text-muted)] font-semibold">
                 {language === "en" ? "03 / Key Features" : "03 / Tính năng chính"}
               </h2>
             </div>
-            <div className="border-l border-neutral-300/80 pl-4 sm:pl-5 space-y-1">
+            <div className="border-l border-[var(--border-primary)] pl-4 sm:pl-5 space-y-1">
               {features.map((feature, index) => (
                 <div
                   key={index}
-                  className="flex items-start gap-3.5 py-2.5 border-b border-neutral-200/40 last:border-b-0 hover:bg-white/30 transition-colors"
+                  className="flex items-start gap-3.5 py-2.5 border-b border-[var(--border-subtle)] last:border-b-0 hover:bg-[var(--bg-card-soft)] transition-colors"
                 >
-                  <span className="font-mono text-xs font-bold text-neutral-400 mt-0.5 w-5 flex-shrink-0">
+                  <span className="font-mono text-xs font-bold text-[var(--text-muted)] mt-0.5 w-5 flex-shrink-0">
                     {String(index + 1).padStart(2, "0")}
                   </span>
-                  <span className="text-xs sm:text-sm text-neutral-700 leading-relaxed">
+                  <span className="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">
                     {feature}
                   </span>
                 </div>
@@ -228,14 +228,14 @@ const ProjectLayout = ({
         {images.length > 0 && (
           <section id="screenshots" className="mb-12 scroll-mt-28">
             <div className="flex items-center gap-2 mb-4">
-              <h2 className="text-xs font-mono text-neutral-500 font-semibold">
+              <h2 className="text-xs font-mono text-[var(--text-muted)] font-semibold">
                 {language === "en" ? "04 / Screenshots" : "04 / Hình ảnh"}
               </h2>
             </div>
             <div className="space-y-6">
               {images.map((img, idx) => (
                 <div key={idx} className="group">
-                  <div className="overflow-hidden border border-neutral-300/70 p-1 bg-white/60">
+                  <div className="overflow-hidden border border-[var(--border-primary)] p-1 bg-[var(--bg-card-soft)]">
                     <img
                       src={img.src}
                       alt={img.alt || `${title} screenshot`}
@@ -244,7 +244,7 @@ const ProjectLayout = ({
                     />
                   </div>
                   {img.alt && (
-                    <p className="text-[11px] font-mono text-neutral-400 mt-2 text-center sm:text-left">
+                    <p className="text-[11px] font-mono text-[var(--text-muted)] mt-2 text-center sm:text-left">
                       {img.alt}
                     </p>
                   )}
@@ -256,7 +256,7 @@ const ProjectLayout = ({
 
         {/* Footer Navigation between Projects */}
         {footerNav && (footerNav.left || footerNav.right) && (
-          <div className="border-t border-neutral-300/60 pt-8 mt-12 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
+          <div className="border-t border-[var(--border-primary)] pt-8 mt-12 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
             {footerNav.left ? (
               <Button
                 href={footerNav.left.to}

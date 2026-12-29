@@ -61,15 +61,15 @@ const Contact = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-12 lg:gap-16">
           {/* Left Column: Contact details */}
           <div className="flex flex-col justify-start">
-            <h2 className="text-2xl text-neutral-900 tracking-wide leading-none mb-6 ">
+            <h2 className="text-2xl text-[var(--text-primary)] tracking-wide leading-none mb-6 ">
               {t.getInTouch}
             </h2>
-            <p className="text-base leading-relaxed mb-10 text-neutral-600">
+            <p className="text-base leading-relaxed mb-10 text-[var(--text-secondary)]">
               {t.contactDescription}
             </p>
 
             <ul className="space-y-4">
-              <li className="flex items-center gap-4 border border-dashed border-neutral-200 rounded-none px-6 py-4 transition-all hover:bg-neutral-50">
+              <li className="flex items-center gap-4 border border-dashed border-[var(--border-primary)] rounded-none px-6 py-4 transition-all hover:bg-[var(--bg-card-soft)]">
                 <FiPhone className="text-lg opacity-70" />
                 <div className="text-sm font-semibold">
                   Phone:{" "}
@@ -78,7 +78,7 @@ const Contact = () => {
                   </a>
                 </div>
               </li>
-              <li className="flex items-center gap-4 border border-dashed border-neutral-200 rounded-none px-6 py-4 transition-all hover:bg-neutral-50">
+              <li className="flex items-center gap-4 border border-dashed border-[var(--border-primary)] rounded-none px-6 py-4 transition-all hover:bg-[var(--bg-card-soft)]">
                 <FiMail className="text-lg opacity-70" />
                 <div className="text-sm font-semibold">
                   Email:{" "}
@@ -90,7 +90,7 @@ const Contact = () => {
                   </a>
                 </div>
               </li>
-              <li className="flex items-center gap-4 border border-dashed border-neutral-200 rounded-none px-6 py-4 transition-all hover:bg-neutral-50">
+              <li className="flex items-center gap-4 border border-dashed border-[var(--border-primary)] rounded-none px-6 py-4 transition-all hover:bg-[var(--bg-card-soft)]">
                 <FiMapPin className="text-lg opacity-70" />
                 <div className="text-sm font-semibold">
                   Address: Thu Duc, Vietnam
@@ -108,7 +108,7 @@ const Contact = () => {
                   type="text"
                   required
                   placeholder={language === "en" ? "Name" : "Tên của bạn"}
-                  className="w-full px-5 py-4 border border-gray-200 rounded-none text-sm bg-transparent text-black transition-all outline-none focus:border-neutral-500"
+                  className="w-full px-5 py-4 border border-[var(--border-primary)] rounded-none text-sm bg-transparent text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition-all outline-none focus:border-[var(--text-primary)]"
                 />
               </div>
 
@@ -118,7 +118,7 @@ const Contact = () => {
                   type="email"
                   required
                   placeholder="E-mail"
-                  className="w-full px-5 py-4 border border-gray-200 rounded-none text-sm bg-transparent text-black transition-all outline-none focus:border-neutral-500"
+                  className="w-full px-5 py-4 border border-[var(--border-primary)] rounded-none text-sm bg-transparent text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition-all outline-none focus:border-[var(--text-primary)]"
                 />
               </div>
 
@@ -128,7 +128,7 @@ const Contact = () => {
                   required
                   rows="5"
                   placeholder={language === "en" ? "Message" : "Tin nhắn..."}
-                  className="w-full px-5 py-4 border border-gray-200 rounded-none text-sm bg-transparent text-black transition-all outline-none resize-none focus:border-neutral-500"
+                  className="w-full px-5 py-4 border border-[var(--border-primary)] rounded-none text-sm bg-transparent text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition-all outline-none resize-none focus:border-[var(--text-primary)]"
                 />
               </div>
 

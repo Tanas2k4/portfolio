@@ -1,8 +1,13 @@
-import { useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useApp } from "../context/AppContext";
 import { useAutoAnimate } from "@formkit/auto-animate/react";
 import { PiBuildingsFill } from "react-icons/pi";
+import { FiGift } from "react-icons/fi";
+import { BsSnow } from "react-icons/bs";
 import { updateSEO } from "../utils/seo";
+import WinterLedgeStage from "./winter/WinterLedgeStage";
+import SnowfallOverlay from "./winter/SnowfallOverlay";
+import { SantaHat } from "./winter/winterArt";
 
 import Intro from "./Intro";
 import Projects from "./Projects";
@@ -13,9 +18,12 @@ import avatarIntro from "../assets/avt.jpg";
 import portfolioBanner from "../assets/background.jpg";
 
 function HomeTabbedLayout({ activeTab, setActiveTab }) {
-  const { language, toggleLanguage, t } = useApp();
+  const { language, toggleLanguage, isDark, toggleTheme, snowEnabled, toggleSnow, t } = useApp();
   const [parent] = useAutoAnimate();
   const [navParent] = useAutoAnimate();
+  const [summonCount, setSummonCount] = useState(0);
+  const lamp1Ref = useRef(null);
+  const lamp2Ref = useRef(null);
 
   const navLinks = [
     { key: "home", label: t.home },
@@ -71,54 +79,151 @@ function HomeTabbedLayout({ activeTab, setActiveTab }) {
   }, [activeTab, language]);
 
   return (
-    <div className="w-full bg-[#f6f4ee] min-h-screen flex flex-col transition-all duration-300">
+    <div className="w-full theme-surface min-h-screen flex flex-col">
+      {/* Full-screen Parallax Snowfall (warm golden glow when crossing lamp cones in dark mode) */}
+      <SnowfallOverlay
+        enabled={snowEnabled}
+        isDark={isDark}
+        lampRefs={[lamp1Ref, lamp2Ref]}
+      />
+
       {/* Full-width Banner Image spanning 100% of viewport */}
-      <div className="w-full h-52 relative overflow-hidden">
+      <div className="w-full h-56 relative overflow-hidden">
         <img
           src={portfolioBanner}
           alt="Trần Trọng Tấn portfolio banner"
-          className="w-full h-full object-cover select-none"
+          className={`w-full h-full object-cover select-none transition-all duration-700 ${
+            isDark ? "brightness-[0.38] saturate-[0.75]" : "brightness-100"
+          }`}
         />
-        {/* Floating Language Toggle */}
-        <button
-          onClick={toggleLanguage}
-          aria-label={language === "en" ? "Switch language to Vietnamese" : "Chuyển sang tiếng Anh"}
-          className="absolute top-4 right-4 z-10 px-3 py-1.5 rounded-none bg-white/20 backdrop-blur-md border border-white/30 text-xs font-semibold text-white hover:bg-white/35 transition-all cursor-pointer font-mono"
+        {/* Night-sky gradient & subtle stars overlay in Dark mode */}
+        <div
+          className={`absolute inset-0 pointer-events-none transition-opacity duration-700 ${
+            isDark ? "opacity-100" : "opacity-0"
+          }`}
+          style={{
+            background:
+              "linear-gradient(180deg, rgba(10,16,30,0.82) 0%, rgba(16,26,48,0.55) 65%, rgba(14,19,29,0.75) 100%)",
+          }}
+          aria-hidden="true"
         >
-          {language === "en" ? "VI" : "EN"}
-        </button>
+          <div
+            className="w-full h-full"
+            style={{
+              backgroundImage:
+                "radial-gradient(1.2px 1.2px at 12% 24%, #fff 80%, transparent), radial-gradient(1px 1px at 26% 18%, #fde68a 80%, transparent), radial-gradient(1.4px 1.4px at 42% 30%, #fff 80%, transparent), radial-gradient(1px 1px at 58% 15%, #e2e8f0 80%, transparent), radial-gradient(1.3px 1.3px at 73% 26%, #fff 80%, transparent), radial-gradient(1px 1px at 88% 20%, #fde68a 80%, transparent), radial-gradient(1px 1px at 34% 44%, #fff 70%, transparent), radial-gradient(1px 1px at 67% 40%, #cbd5e1 70%, transparent)",
+              animation: "winter-banner-stars 4.5s ease-in-out infinite",
+            }}
+          />
+        </div>
+
+        {/* Interactive Winter Ledge (Tree, 2 Street Lamps, Gifts, Snowdrift, Matter.js, Santa!) */}
+        <WinterLedgeStage
+          isDark={isDark}
+          snowEnabled={snowEnabled}
+          lamp1Ref={lamp1Ref}
+          lamp2Ref={lamp2Ref}
+          summonCount={summonCount}
+        />
+
+        {/* Top-left Controls: Gift (Call Santa) & Snow toggle — borderless */}
+        <div className="absolute top-3.5 left-4 z-30 flex items-center gap-1.5">
+          {/* Summon Santa Gift button */}
+          <button
+            type="button"
+            onClick={() => setSummonCount((c) => c + 1)}
+            title={language === "en" ? "Call Santa" : "Gọi ông già Noel"}
+            aria-label={language === "en" ? "Call Santa" : "Gọi ông già Noel"}
+            className="h-8 w-8 flex items-center justify-center rounded-none bg-black/25 backdrop-blur-sm border-0 text-white hover:bg-black/45 transition-all cursor-pointer"
+          >
+            <FiGift size={15} />
+          </button>
+
+          {/* Snow Toggle — transparent background */}
+          <button
+            type="button"
+            onClick={toggleSnow}
+            title={
+              snowEnabled
+                ? language === "en" ? "Pause snowfall" : "Tắt tuyết rơi"
+                : language === "en" ? "Enable snowfall" : "Bật tuyết rơi"
+            }
+            aria-label={snowEnabled ? "Pause snowfall" : "Enable snowfall"}
+            className={`h-8 w-8 flex items-center justify-center rounded-none bg-transparent border-0 transition-all cursor-pointer ${
+              snowEnabled
+                ? "text-white hover:opacity-80"
+                : "text-white/40 hover:text-white"
+            }`}
+          >
+            <BsSnow size={15} />
+          </button>
+        </div>
+
+        {/* Top-right Controls: Circular Dark/Light Button (no icon) + Language */}
+        <div className="absolute top-3.5 right-4 z-30 flex items-center gap-2.5">
+          {/* Circular Dark/Light Button — glows warm yellow in Dark mode */}
+          <button
+            type="button"
+            aria-pressed={isDark}
+            onClick={toggleTheme}
+            title={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
+            aria-label={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
+            className={`h-6 w-6 rounded-full border-0 cursor-pointer transition-all duration-300 hover:scale-110 ${
+              isDark
+                ? "bg-[#ffd166] shadow-[0_0_12px_3px_rgba(255,209,102,0.85)]"
+                : "bg-white/90 shadow-none hover:bg-white"
+            }`}
+          />
+
+          {/* Language Toggle */}
+          <button
+            type="button"
+            onClick={toggleLanguage}
+            aria-label={language === "en" ? "Switch language to Vietnamese" : "Chuyển sang tiếng Anh"}
+            className="h-8 px-3 rounded-none bg-black/30 backdrop-blur-md border-0 text-xs font-semibold text-white hover:bg-black/45 transition-all cursor-pointer font-mono"
+          >
+            {language === "en" ? "VI" : "EN"}
+          </button>
+        </div>
       </div>
 
       {/* Centered Content Wrapper (Cozy centering like the image) */}
       <div className="w-full max-w-4xl mx-auto px-6 md:px-8 flex-1 flex flex-col">
         {/* Header section with Avatar, Name, Title, and Navigation Tabs */}
-        <header className="w-full relative pb-6 border-b border-neutral-300/60 bg-[#f6f4ee]">
+        <header className="w-full relative pb-6 border-b border-[var(--border-primary)] bg-transparent transition-colors duration-300">
           <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-6 pt-2">
             <div>
               <div className="flex items-end gap-4">
-                <div className="-mt-14 relative z-10 flex-shrink-0 flex flex-col items-center gap-1">
+                <div className="-mt-14 relative z-30 flex-shrink-0 flex flex-col items-center gap-1">
+                  {/* Mirrored Santa Hat draped over top-left corner of avatar */}
+                  <SantaHat
+                    flipped
+                    className="absolute -top-7 -left-6 w-[68px] h-[74px] z-40 -rotate-[14deg]"
+                  />
                   <img
                     src={avatarIntro}
                     alt="Trần Trọng Tấn - Software Engineer"
                     width={112}
                     height={112}
-                    className="w-28 h-28 rounded-none object-cover border border-gray-500 bg-white select-none"
+                    className={`w-28 h-28 rounded-none object-cover border transition-colors duration-300 select-none ${
+                      isDark ? "border-slate-500 bg-slate-900" : "border-gray-500 bg-white"
+                    }`}
                   />
                 </div>
                 <div className="b-1">
-                  <h1 className="text-2xl font-extrabold text-neutral-900 tracking-tight leading-tight">
+                  <h1 className="text-2xl font-extrabold text-[var(--text-primary)] tracking-tight leading-tight">
                     {t.myname}
                   </h1>
-                  <p className="text-sm text-neutral-500 font-medium tracking-wide font-mono mt-0.5">
+                  <p className="text-sm text-[var(--text-muted)] font-medium tracking-wide font-mono mt-0.5">
                     {language === "en" ? "Software Engineer" : "Kỹ sư Phần mềm"}
                   </p>
                   <div className="flex items-center gap-2 mt-1">
-                    <PiBuildingsFill className="text-gray-400" />
+                    <PiBuildingsFill className="text-[var(--text-muted)]" />
                     <a
                       href="https://www.github.com/warmdrobe"
                       target="_blank"
                       rel="noreferrer"
-                      className="text-[13px] text-emerald-600 font-medium transition-colors hover:underline"
+                      className="text-[13px] text-emerald-500 font-medium transition-colors hover:underline"
                     >
                       @Warmdrobe
                     </a>
@@ -135,17 +240,17 @@ function HomeTabbedLayout({ activeTab, setActiveTab }) {
                 <button
                   key={tab.key}
                   onClick={() => handleTabChange(tab.key)}
-                  className={`px-2 mx-2  py-1 text-sm font-light tracking-wider transition-all cursor-pointer select-none relative ${
+                  className={`px-2 mx-2 py-1 text-sm font-light tracking-wider transition-all cursor-pointer select-none relative ${
                     activeTab === tab.key
-                      ? "text-black"
-                      : "text-neutral-400 hover:text-black"
+                      ? "text-[var(--text-primary)]"
+                      : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
                   }`}
                 >
                   <span className="relative z-10 mb-1.5 block">
                     {tab.label}
                   </span>
                   {activeTab === tab.key && (
-                    <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-neutral-900" />
+                    <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-[var(--text-primary)]" />
                   )}
                 </button>
               ))}

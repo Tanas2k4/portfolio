@@ -139,10 +139,10 @@ const Blog = () => {
           <div className="mb-4">
             <button
               onClick={() => setActivePostId(null)}
-              className="text-2xl text-neutral-900 tracking-wide leading-none hover:opacity-75 transition-opacity cursor-pointer bg-transparent border-none p-0 flex items-center gap-2"
+              className="text-2xl text-[var(--text-primary)] tracking-wide leading-none hover:opacity-75 transition-opacity cursor-pointer bg-transparent border-none p-0 flex items-center gap-2"
             >
               <span>{language === "en" ? "My Blogs" : "Blog của tôi"}</span>
-              <span className="text-neutral-300 font-light font-sans">/</span>
+              <span className="text-[var(--text-muted)] font-light font-sans">/</span>
             </button>
           </div>
 
@@ -164,11 +164,11 @@ const Blog = () => {
               )}
 
               {/* Title & Metadata */}
-              <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-neutral-900 mb-4 leading-tight">
+              <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[var(--text-primary)] mb-4 leading-tight">
                 {activePost.title}
               </h2>
 
-              <div className="flex flex-wrap items-center gap-4 text-xs font-mono text-neutral-400 mb-8 pb-4 border-b border-neutral-100">
+              <div className="flex flex-wrap items-center gap-4 text-xs font-mono text-[var(--text-muted)] mb-8 pb-4 border-b border-[var(--border-subtle)]">
                 <span>
                   {new Date(activePost.published_at).toLocaleDateString(
                     language === "en" ? "en-US" : "vi-VN",
@@ -194,12 +194,12 @@ const Blog = () => {
               />
 
               {/* Footer dev.to attribution */}
-              <div className="mt-16 pt-6 border-t border-dashed border-neutral-200 text-center">
+              <div className="mt-16 pt-6 border-t border-dashed border-[var(--border-primary)] text-center">
                 <a
                   href={activePost.url}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 text-xs font-medium text-neutral-500 hover:text-black transition-colors"
+                  className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"
                 >
                   <span>{language === "en" ? "View original on Dev.to" : "Xem bài viết gốc trên Dev.to"}</span>
                   <BiLinkExternal />
@@ -225,7 +225,7 @@ const Blog = () => {
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-8">
           <div>
-            <h2 className="text-2xl text-neutral-900 tracking-wide leading-none">
+            <h2 className="text-2xl text-[var(--text-primary)] tracking-wide leading-none">
               {t.myBlog}
             </h2>
           </div>
@@ -266,32 +266,32 @@ const Blog = () => {
               <div
                 key={blog.id}
                 onClick={() => setActivePostId(blog.id)}
-                className="p-6 rounded-none border border-neutral-150 transition-all duration-300 flex flex-col justify-between bg-white hover:border-black group cursor-pointer"
+                className="p-6 rounded-none border theme-card transition-all duration-300 flex flex-col justify-between hover:border-[var(--text-primary)] group cursor-pointer"
               >
                 <div>
                   {/* Meta listing */}
                   <div className="flex items-center gap-2 mb-4">
-                    <span className="px-2 py-0.5 border border-neutral-200 rounded-none text-[10px] font-mono tracking-tighter uppercase text-neutral-500">
+                    <span className="px-2 py-0.5 border border-[var(--border-primary)] rounded-none text-[10px] font-mono tracking-tighter uppercase text-[var(--text-muted)]">
                       {blog.tag}
                     </span>
-                    <span className="text-[11px] text-neutral-400 font-mono">
+                    <span className="text-[11px] text-[var(--text-muted)] font-mono">
                       {blog.date}
                     </span>
                   </div>
 
                   {/* Title */}
-                  <h3 className="text-base font-bold mb-3 tracking-tight leading-snug line-clamp-2 text-neutral-800 group-hover:text-black">
+                  <h3 className="text-base font-bold mb-3 tracking-tight leading-snug line-clamp-2 text-[var(--text-primary)]">
                     {blog.title}
                   </h3>
 
                   {/* Excerpt */}
-                  <p className="text-xs leading-relaxed line-clamp-4 text-neutral-500">
+                  <p className="text-xs leading-relaxed line-clamp-4 text-[var(--text-secondary)]">
                     {blog.excerpt}
                   </p>
                 </div>
 
                 {/* Read Article Action */}
-                <div className="pt-4 mt-6 border-t border-dashed border-neutral-200 flex items-center gap-1.5 text-xs font-semibold text-black group-hover:underline">
+                <div className="pt-4 mt-6 border-t border-dashed border-[var(--border-primary)] flex items-center gap-1.5 text-xs font-semibold text-[var(--text-primary)] group-hover:underline">
                   <span>{language === "en" ? "Read Article" : "Đọc bài viết"}</span>
                   <BiRightArrowAlt size={16} />
                 </div>

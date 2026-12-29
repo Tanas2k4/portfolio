@@ -1,17 +1,54 @@
 /* eslint-disable react-refresh/only-export-components */
-import { useState, createContext, useContext } from "react";
+import { useState, useEffect, createContext, useContext } from "react";
 import { useNavigate as useReactNavigate } from "react-router-dom";
 
 const AppContext = createContext();
 
+function getInitialTheme() {
+  if (typeof window === "undefined") return "light";
+  const saved = localStorage.getItem("theme");
+  if (saved === "dark" || saved === "light") return saved;
+  const hour = new Date().getHours();
+  return hour >= 18 || hour < 6 ? "dark" : "light";
+}
+
 export const AppProvider = ({ children }) => {
   const navigate = useReactNavigate();
+  const [theme, setTheme] = useState(getInitialTheme);
+  const [snowEnabled, setSnowEnabled] = useState(() => {
+    if (typeof window === "undefined") return true;
+    return localStorage.getItem("snowEnabled") !== "false";
+  });
   const [language, setLanguage] = useState(() => {
     if (typeof window !== "undefined") {
       return localStorage.getItem("language") || "en";
     }
     return "en";
   });
+
+  useEffect(() => {
+    document.documentElement.setAttribute("data-theme", theme);
+    const metaTheme = document.head.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+      metaTheme.setAttribute("content", theme === "dark" ? "#0e131d" : "#f6f4ee");
+    }
+  }, [theme]);
+
+  const toggleTheme = () => {
+    setTheme((prev) => {
+      const next = prev === "dark" ? "light" : "dark";
+      localStorage.setItem("theme", next);
+      return next;
+    });
+  };
+
+  const toggleSnow = () => {
+    setSnowEnabled((prev) => {
+      const next = !prev;
+      localStorage.setItem("snowEnabled", String(next));
+      return next;
+    });
+  };
 
   const toggleLanguage = () => {
     setLanguage((prev) => {
@@ -258,6 +295,11 @@ export const AppProvider = ({ children }) => {
       value={{
         language,
         toggleLanguage,
+        theme,
+        isDark: theme === "dark",
+        toggleTheme,
+        snowEnabled,
+        toggleSnow,
         t,
         navigate: navigateToBlog,
       }}

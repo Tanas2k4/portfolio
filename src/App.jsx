@@ -13,6 +13,7 @@ import ZeinTeamPlanner from "./projects/ZeinTeamPlanner";
 import ZeinIDE from "./projects/ZeinIDE";
 import HutechIDE from "./projects/HutechIDE";
 import { BiArrowBack } from "react-icons/bi";
+import { FiSun, FiMoon } from "react-icons/fi";
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -25,13 +26,13 @@ function ScrollToTop() {
 }
 
 function SubPageHeader() {
-  const { language, toggleLanguage } = useApp();
+  const { language, toggleLanguage, isDark, toggleTheme } = useApp();
   return (
-    <header className="sticky top-0 left-0 right-0 h-16 bg-[#f6f4ee]/90 backdrop-blur-md z-50 border-b border-neutral-300/60 transition-all duration-300">
+    <header className="sticky top-0 left-0 right-0 h-16 bg-[var(--bg-header)] backdrop-blur-md z-50 border-b border-[var(--border-primary)] transition-all duration-300">
       <div className="max-w-5xl mx-auto w-full h-full flex items-center justify-between px-8">
         <Link
           to="/"
-          className="flex items-center gap-2 text-sm font-semibold text-neutral-600 hover:text-black transition-colors"
+          className="flex items-center gap-2 text-sm font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
         >
           <BiArrowBack size={18} />
           <span>
@@ -39,11 +40,21 @@ function SubPageHeader() {
           </span>
         </Link>
 
-        <div className="flex items-center gap-4">
-          <div className="h-4 w-px bg-neutral-200" />
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            role="switch"
+            aria-checked={isDark}
+            onClick={toggleTheme}
+            aria-label={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
+            className="h-7 w-7 flex items-center justify-center border border-[var(--border-primary)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer transition-colors"
+          >
+            {isDark ? <FiSun size={14} /> : <FiMoon size={14} />}
+          </button>
+          <div className="h-4 w-px bg-[var(--border-primary)]" />
           <button
             onClick={toggleLanguage}
-            className="text-xs font-bold font-mono border border-neutral-350 px-2.5 py-1 rounded-none text-neutral-700 hover:border-black cursor-pointer"
+            className="text-xs font-bold font-mono border border-[var(--border-primary)] px-2.5 py-1 rounded-none text-[var(--text-primary)] hover:opacity-80 cursor-pointer"
           >
             {language === "en" ? "VI" : "EN"}
           </button>
@@ -140,7 +151,13 @@ function AppContent() {
     <>
       <ScrollToTop />
       {/* Dynamic Background Radial Gradients */}
-      <div className="fixed -z-10 min-h-screen w-full transition-colors duration-300 bg-[#f6f4ee] bg-[radial-gradient(ellipse_80%_80%_at_50%_-20%,rgba(120,119,198,0.08),rgba(246,244,238,0))]"></div>
+      <div
+        className="fixed -z-10 min-h-screen w-full transition-colors duration-500"
+        style={{
+          backgroundColor: "var(--bg-primary)",
+          backgroundImage: "var(--bg-radial)",
+        }}
+      ></div>
 
       {/* Fullscreen Black Curtain Overlay for GSAP Page Transition */}
       <div

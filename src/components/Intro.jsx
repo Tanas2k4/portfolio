@@ -76,19 +76,19 @@ const Intro = ({ setActiveTab }) => {
     >
       <div className="w-full ">
         {/* Section Title */}
-        <h2 className="text-2xl  text-neutral-800 tracking-wide leading-none ">
+        <h2 className="text-2xl text-[var(--text-primary)] tracking-wide leading-none">
           Summary
         </h2>
 
         {/* Bio Paragraph (Blockquote style with vertical left border) */}
-        <div className="pl-5 border-l-4 border-neutral-300 my-4">
-          <p className="text-base leading-relaxed text-neutral-600 font-light">
+        <div className="pl-5 border-l-4 border-[var(--border-primary)] my-4">
+          <p className="text-base leading-relaxed text-[var(--text-secondary)] font-light">
             {t.introDescription}
           </p>
         </div>
 
-        {/* Row 1: Socials (GitHub, LinkedIn, Email, Zalo) - Nền đen, hover chuyển màu */}
-        <div className="my-6 flex flex-wrap gap-5 items-center">
+        {/* Row 1: Socials (GitHub, LinkedIn, Email, Zalo) */}
+        <div className="my-6 flex flex-wrap gap-5 items-center text-[var(--text-primary)]">
           {/* GitHub */}
           <a
             href="https://github.com/Tanas2k4"
@@ -96,6 +96,7 @@ const Intro = ({ setActiveTab }) => {
             rel="noreferrer"
             title="GitHub Profile"
             aria-label="GitHub Profile"
+            className="hover:opacity-75 transition-opacity"
           >
             <BsGithub size={36} />
           </a>
@@ -106,6 +107,7 @@ const Intro = ({ setActiveTab }) => {
             rel="noreferrer"
             title="LinkedIn Profile"
             aria-label="LinkedIn Profile"
+            className="hover:opacity-75 transition-opacity"
           >
             <BsLinkedin size={36} />
           </a>
@@ -116,7 +118,7 @@ const Intro = ({ setActiveTab }) => {
             rel="noreferrer"
             title="Zalo Chat"
             aria-label="Zalo Chat"
-            className="p-1.5 bg-black text-white rounded-sm"
+            className="p-1.5 bg-[var(--accent-color)] text-[var(--accent-invert)] rounded-sm hover:opacity-80 transition-opacity"
           >
             <SiZalo size={25} />
           </a>
@@ -136,12 +138,12 @@ const Intro = ({ setActiveTab }) => {
                   setClickedStat(stat.id);
                 }
               }}
-              className="flex flex-col justify-start select-none cursor-pointer hover:text-black transition-all"
+              className="flex flex-col justify-start select-none cursor-pointer hover:opacity-80 transition-all"
             >
-              <span className="font-bold text-neutral-900 text-2xl">
+              <span className="font-bold text-[var(--text-primary)] text-2xl">
                 {stat.value}
               </span>
-              <span className="text-neutral-500 font-light">{stat.label}</span>
+              <span className="text-[var(--text-muted)] font-light">{stat.label}</span>
             </div>
           ))}
         </div>
@@ -160,15 +162,15 @@ const Intro = ({ setActiveTab }) => {
             />
 
             {/* Modal popup */}
-            <div className="fixed z-[110] top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[90vw] max-w-3xl max-h-[85vh] overflow-y-auto rounded-none border border-neutral-400 p-6 sm:p-8 bg-white text-black">
+            <div className="fixed z-[110] top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[90vw] max-w-3xl max-h-[85vh] overflow-y-auto rounded-none border border-[var(--border-primary)] p-6 sm:p-8 theme-card">
               {/* Header / Close */}
               <div className="flex justify-between items-center mb-6">
-                <h3 className="text-xl sm:text-2xl font-semibold tracking-tight">
+                <h3 className="text-xl sm:text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
                   {stats.find((s) => s.id === clickedStat)?.label}
                 </h3>
                 <button
                   onClick={() => setClickedStat(null)}
-                  className="p-1 rounded-full text-gray-500 hover:bg-neutral-100 transition"
+                  className="p-1 rounded-full text-[var(--text-muted)] hover:bg-[var(--bg-secondary)] transition cursor-pointer"
                 >
                   <IoCloseOutline size={24} />
                 </button>
