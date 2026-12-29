@@ -1,7 +1,7 @@
 const SITE_URL = "https://tanas2k4.dev";
-const DEFAULT_TITLE = "Trần Trọng Tấn | Software Engineer & Backend Developer";
+const DEFAULT_TITLE = "Trần Trọng Tấn | Software Engineering";
 const DEFAULT_DESCRIPTION =
-  "Portfolio of Trần Trọng Tấn (tanas2k4) — Final-year Software Engineering student at HUTECH University, creator of askly and co-creator of Rookwork, specializing in backend development with .NET and Spring Boot.";
+  "Portfolio of Trần Trọng Tấn (tanas2k4) — Recent Software Engineering graduate, creator of askly and co-creator of Rookwork, and quite into Linux.";
 
 function upsertMeta(selector, attributes) {
   let el = document.head.querySelector(selector);
@@ -38,7 +38,8 @@ export function updateSEO({
   const canonicalUrl = `${SITE_URL}${normalizedPath}`;
 
   document.title = title;
-  document.documentElement.lang = lang === "vi" ? "vi" : "en";
+  document.documentElement.lang =
+    lang === "vi" ? "vi" : lang === "ja" ? "ja" : "en";
 
   upsertMeta('meta[name="description"]', { name: "description", content: description });
   upsertLink("canonical", canonicalUrl);

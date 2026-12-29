@@ -1,17 +1,16 @@
 import { useState, useEffect } from "react";
 import { useApp } from "../context/AppContext";
-import { BiRightArrowAlt, BiLinkExternal, BiArrowBack } from "react-icons/bi";
+import { BiRightArrowAlt, BiLinkExternal } from "react-icons/bi";
 import Button from "./ui/Button";
 import { marked } from "marked";
 import { updateSEO } from "../utils/seo";
+import { getFontFamily, getLocaleCode, pickLang } from "../utils/i18n";
 
 const DEVTO_USERNAME = "tanas2k4";
 
 // Dùng proxy khi local (tránh CORS), dùng trực tiếp khi production
 const DEVTO_BASE =
   import.meta.env.DEV ? "/devto-api" : "https://dev.to/api";
-
-const mockBlogs = [];
 
 const Blog = () => {
   const { language, t } = useApp();
@@ -43,13 +42,13 @@ const Blog = () => {
             }));
             setBlogsList(formatted);
           } else {
-            setBlogsList(mockBlogs);
+            setBlogsList([]);
           }
         } else {
-          setBlogsList(mockBlogs);
+          setBlogsList([]);
         }
       } catch {
-        setBlogsList(mockBlogs);
+        setBlogsList([]);
       } finally {
         setLoading(false);
       }
@@ -100,7 +99,9 @@ const Blog = () => {
         description:
           language === "vi"
             ? "Bài viết kỹ thuật và chia sẻ về lập trình backend, .NET, Spring Boot và Linux của Trần Trọng Tấn."
-            : "Technical articles and notes on backend development, .NET, Spring Boot, and Linux by Trần Trọng Tấn.",
+            : language === "ja"
+              ? "バックエンド開発、.NET、Spring Boot、Linux に関する技術記事。"
+              : "Technical articles and notes on backend development, .NET, Spring Boot, and Linux by Trần Trọng Tấn.",
         path: "/",
         lang: language,
       });
@@ -130,9 +131,7 @@ const Blog = () => {
       <section
         id="blog-detail"
         className="w-full py-4 bg-transparent"
-        style={{
-          fontFamily: language === "vi" ? "Inter, sans-serif" : "inherit",
-        }}
+        style={{ fontFamily: getFontFamily(language) }}
       >
         <div className="w-full  mx-auto">
           {/* Breadcrumb Navigation */}
@@ -141,14 +140,18 @@ const Blog = () => {
               onClick={() => setActivePostId(null)}
               className="text-2xl text-[var(--text-primary)] tracking-wide leading-none hover:opacity-75 transition-opacity cursor-pointer bg-transparent border-none p-0 flex items-center gap-2"
             >
-              <span>{language === "en" ? "My Blogs" : "Blog của tôi"}</span>
+              <span>{pickLang(language, { en: "My Blogs", vi: "Blog của tôi", ja: "ブログ" })}</span>
               <span className="text-[var(--text-muted)] font-light font-sans">/</span>
             </button>
           </div>
 
           {loadingDetail || !activePost ? (
             <div className="py-20 text-center font-mono text-xs text-neutral-500">
-              {language === "en" ? "Loading article content..." : "Đang tải nội dung bài viết..."}
+              {pickLang(language, {
+                en: "Loading article content...",
+                vi: "Đang tải nội dung bài viết...",
+                ja: "記事を読み込み中...",
+              })}
             </div>
           ) : (
             <article className="animate-fade-in">
@@ -171,7 +174,7 @@ const Blog = () => {
               <div className="flex flex-wrap items-center gap-4 text-xs font-mono text-[var(--text-muted)] mb-8 pb-4 border-b border-[var(--border-subtle)]">
                 <span>
                   {new Date(activePost.published_at).toLocaleDateString(
-                    language === "en" ? "en-US" : "vi-VN",
+                    getLocaleCode(language),
                     { year: "numeric", month: "long", day: "numeric" }
                   )}
                 </span>
@@ -201,7 +204,7 @@ const Blog = () => {
                   rel="noreferrer"
                   className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"
                 >
-                  <span>{language === "en" ? "View original on Dev.to" : "Xem bài viết gốc trên Dev.to"}</span>
+                  <span>{pickLang(language, { en: "View original on Dev.to", vi: "Xem bài viết gốc trên Dev.to", ja: "Dev.to で元記事を読む" })}</span>
                   <BiLinkExternal />
                 </a>
               </div>
@@ -217,9 +220,7 @@ const Blog = () => {
     <section
       id="blog"
       className="w-full py-4 bg-transparent"
-      style={{
-        fontFamily: language === "vi" ? "Inter, sans-serif" : "inherit",
-      }}
+      style={{ fontFamily: getFontFamily(language) }}
     >
       <div className="w-full">
         {/* Section Header */}
@@ -239,9 +240,11 @@ const Blog = () => {
             >
               <span>
                 {isExpanded
-                  ? language === "en"
-                    ? "Show Less"
-                    : "Thu gọn"
+                  ? language === "vi"
+                    ? "Thu gọn"
+                    : language === "ja"
+                      ? "折りたたむ"
+                      : "Show Less"
                   : t.viewAllPosts}
               </span>
               <BiRightArrowAlt
@@ -253,11 +256,15 @@ const Blog = () => {
 
         {loading ? (
           <div className="py-20 text-center font-mono text-xs text-neutral-500">
-            {language === "en" ? "Loading posts..." : "Đang tải bài viết..."}
+            {pickLang(language, { en: "Loading posts...", vi: "Đang tải bài viết...", ja: "記事を読み込み中..." })}
           </div>
         ) : finalBlogsList.length === 0 ? (
           <div className="py-20 text-center font-mono text-xs text-neutral-400">
-            {language === "en" ? "No posts published yet." : "Chưa có bài viết nào được xuất bản."}
+            {pickLang(language, {
+              en: "No posts published yet.",
+              vi: "Chưa có bài viết nào được xuất bản.",
+              ja: "まだ記事がありません。",
+            })}
           </div>
         ) : (
           /* Grid Display */
@@ -292,7 +299,7 @@ const Blog = () => {
 
                 {/* Read Article Action */}
                 <div className="pt-4 mt-6 border-t border-dashed border-[var(--border-primary)] flex items-center gap-1.5 text-xs font-semibold text-[var(--text-primary)] group-hover:underline">
-                  <span>{language === "en" ? "Read Article" : "Đọc bài viết"}</span>
+                  <span>{pickLang(language, { en: "Read Article", vi: "Đọc bài viết", ja: "記事を読む" })}</span>
                   <BiRightArrowAlt size={16} />
                 </div>
               </div>

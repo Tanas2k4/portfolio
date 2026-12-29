@@ -1,11 +1,10 @@
-import { BsDownload, BsGithub, BsLinkedin } from "react-icons/bs";
+import { BsGithub, BsLinkedin } from "react-icons/bs";
 import { SiZalo } from "react-icons/si";
-import { FiMail } from "react-icons/fi";
-import { HiChatBubbleLeftRight } from "react-icons/hi2";
 import { useApp } from "../context/AppContext";
 import { useAutoAnimate } from "@formkit/auto-animate/react";
 import { useState } from "react";
 import { IoCloseOutline } from "react-icons/io5";
+import { getFontFamily } from "../utils/i18n";
 
 import aw from "../assets/aw.png";
 import aw1 from "../assets/aw1.png";
@@ -76,9 +75,7 @@ const Intro = ({ setActiveTab }) => {
     <section
       id="home"
       className="w-full text-left py-1"
-      style={{
-        fontFamily: language === "vi" ? "Inter, sans-serif" : "inherit",
-      }}
+      style={{ fontFamily: getFontFamily(language) }}
     >
       <div className="w-full ">
         {/* Section Title */}

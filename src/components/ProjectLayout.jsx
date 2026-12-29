@@ -5,6 +5,7 @@ import { BiChevronLeft, BiChevronRight, BiLinkExternal } from "react-icons/bi";
 import { BsGithub } from "react-icons/bs";
 import { useApp } from "../context/AppContext";
 import { updateSEO } from "../utils/seo";
+import { getFontFamily, pickLang } from "../utils/i18n";
 import Button from "./ui/Button";
 import TechBadge from "./ui/TechBadge";
 
@@ -83,17 +84,28 @@ const ProjectLayout = ({
     { id: "tech-stack", label: t.techStack || "Tech Stack" },
     ...(features.length > 0 ? [{ id: "key-features", label: t.keyFeatures || "Key Features" }] : []),
     ...(videoEmbedUrl ? [{ id: "demo", label: "Demo" }] : []),
-    ...(images.length > 0 ? [{ id: "screenshots", label: language === "en" ? "Screenshots" : "Hình ảnh" }] : []),
+    ...(images.length > 0
+      ? [
+          {
+            id: "screenshots",
+            label: pickLang(language, {
+              en: "Screenshots",
+              vi: "Hình ảnh",
+              ja: "スクリーンショット",
+            }),
+          },
+        ]
+      : []),
   ];
 
   return (
     <div
       className="min-h-screen w-full theme-surface"
-      style={{ fontFamily: language === "vi" ? "Inter, sans-serif" : "inherit" }}
+      style={{ fontFamily: getFontFamily(language) }}
     >
       <main className="w-full max-w-4xl mx-auto px-6 md:px-8 py-8 md:py-12" ref={parent}>
-        {/* Project Header with Subtle Bottom Border */}
-        <div className="pb-6 mb-8 border-b border-[var(--border-primary)]">
+        {/* Project Header */}
+        <div className="pb-4 mb-6">
           <div className="flex flex-col md:flex-row md:items-start justify-between gap-6">
             <div>
               <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-[var(--text-primary)]">
@@ -164,7 +176,11 @@ const ProjectLayout = ({
         <section id="overview" className="mb-12 scroll-mt-28">
           <div className="flex items-center gap-2 mb-3">
             <h2 className="text-xs font-mono text-[var(--text-muted)] font-semibold">
-              {language === "en" ? "01 / Overview" : "01 / Tổng quan"}
+              {pickLang(language, {
+                en: "01 / Overview",
+                vi: "01 / Tổng quan",
+                ja: "01 / 概要",
+              })}
             </h2>
           </div>
           <p className="text-sm sm:text-base leading-relaxed text-[var(--text-secondary)]">
@@ -189,7 +205,11 @@ const ProjectLayout = ({
           <section id="tech-stack" className="mb-12 scroll-mt-28">
             <div className="flex items-center gap-2 mb-4">
               <h2 className="text-xs font-mono text-[var(--text-muted)] font-semibold">
-                {language === "en" ? "02 / Tech Stack" : "02 / Công nghệ"}
+                {pickLang(language, {
+                  en: "02 / Tech Stack",
+                  vi: "02 / Công nghệ",
+                  ja: "02 / 技術スタック",
+                })}
               </h2>
             </div>
             <div className="flex flex-wrap gap-2">
@@ -205,7 +225,11 @@ const ProjectLayout = ({
           <section id="key-features" className="mb-12 scroll-mt-28">
             <div className="flex items-center gap-2 mb-4">
               <h2 className="text-xs font-mono text-[var(--text-muted)] font-semibold">
-                {language === "en" ? "03 / Key Features" : "03 / Tính năng chính"}
+                {pickLang(language, {
+                  en: "03 / Key Features",
+                  vi: "03 / Tính năng chính",
+                  ja: "03 / 主な機能",
+                })}
               </h2>
             </div>
             <div className="border-l border-[var(--border-primary)] pl-4 sm:pl-5 space-y-1">
@@ -257,9 +281,11 @@ const ProjectLayout = ({
           <section id="screenshots" className="mb-12 scroll-mt-28">
             <div className="flex items-center gap-2 mb-4">
               <h2 className="text-xs font-mono text-[var(--text-muted)] font-semibold">
-                {videoEmbedUrl
-                  ? language === "en" ? "05 / Screenshots" : "05 / Hình ảnh"
-                  : language === "en" ? "04 / Screenshots" : "04 / Hình ảnh"}
+                {`${videoEmbedUrl ? "05" : "04"} / ${pickLang(language, {
+                  en: "Screenshots",
+                  vi: "Hình ảnh",
+                  ja: "スクリーンショット",
+                })}`}
               </h2>
             </div>
             <div className="space-y-6">

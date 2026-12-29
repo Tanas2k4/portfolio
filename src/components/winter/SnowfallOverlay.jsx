@@ -1,9 +1,11 @@
 import { useEffect, useRef } from "react";
 
 /**
- * Full-screen parallax snowfall canvas (pointer-events-none).
- * In Dark mode, snowflakes passing through the street lamp light cones
- * softly catch warm golden illumination!
+ * Optimized full-screen parallax snowfall canvas (pointer-events-none).
+ * - Uses dpr = 1 (4x fewer pixels on HiDPI screens with indistinguishable soft snow!)
+ * - Caches lamp cone bounding rects on scroll/resize instead of forcing reflow every frame
+ * - Completely halts rAF when snow is disabled or tab is hidden (`visibilitychange`)
+ * - Renders at silky 60fps with a fixed 60Hz step so 120/144Hz monitors stay real-time
  */
 const SnowfallOverlay = ({ enabled = true, isDark = false, lampRefs = [] }) => {
   const canvasRef = useRef(null);
@@ -21,39 +23,15 @@ const SnowfallOverlay = ({ enabled = true, isDark = false, lampRefs = [] }) => {
 
     let width = window.innerWidth;
     let height = window.innerHeight;
-    let dpr = Math.min(window.devicePixelRatio || 1, 2);
-
-    const resize = () => {
-      width = window.innerWidth;
-      height = window.innerHeight;
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.floor(width * dpr);
-      canvas.height = Math.floor(height * dpr);
-      canvas.style.width = `${width}px`;
-      canvas.style.height = `${height}px`;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    };
-
-    resize();
-    window.addEventListener("resize", resize);
-
-    const count = Math.min(110, Math.max(48, Math.floor(width / 15)));
-    const flakes = Array.from({ length: count }, () => ({
-      x: Math.random() * width,
-      y: Math.random() * height,
-      r: 1.1 + Math.random() * 2.6,
-      speedY: 0.42 + Math.random() * 1.15,
-      drift: (Math.random() - 0.5) * 0.35,
-      swayAmp: 0.35 + Math.random() * 0.75,
-      swayFreq: 0.008 + Math.random() * 0.016,
-      phase: Math.random() * Math.PI * 2,
-      alpha: 0.38 + Math.random() * 0.52,
-    }));
-
-    let rafId;
+    let cachedCones = [];
+    let rafId = null;
+    let isRunning = false;
+    let lastTime = 0;
+    let accumulator = 0;
     let tick = 0;
+    const FIXED_STEP_MS = 1000 / 60; // Smooth 60fps render with fixed 60Hz motion step
 
-    const getLampCones = () => {
+    const updateLampCones = () => {
       const refs = stateRef.current.lampRefs || [];
       const cones = [];
       for (const ref of refs) {
@@ -68,25 +46,69 @@ const SnowfallOverlay = ({ enabled = true, isDark = false, lampRefs = [] }) => {
           halfSpread: rect.width * 0.46,
         });
       }
-      return cones;
+      cachedCones = cones;
     };
 
-    const draw = () => {
-      ctx.clearRect(0, 0, width, height);
+    const resize = () => {
+      width = window.innerWidth;
+      height = window.innerHeight;
+      // Keep dpr = 1 for soft snow particles (massive GPU savings on Retina/2K screens)
+      canvas.width = width;
+      canvas.height = height;
+      canvas.style.width = `${width}px`;
+      canvas.style.height = `${height}px`;
+      updateLampCones();
+    };
+
+    resize();
+
+    const count = Math.min(60, Math.max(32, Math.floor(width / 26)));
+    const flakes = Array.from({ length: count }, () => ({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      r: 1.1 + Math.random() * 2.5,
+      speedY: 0.65 + Math.random() * 1.45,
+      drift: (Math.random() - 0.5) * 0.4,
+      swayAmp: 0.45 + Math.random() * 0.85,
+      swayFreq: 0.012 + Math.random() * 0.02,
+      phase: Math.random() * Math.PI * 2,
+      alpha: 0.4 + Math.random() * 0.5,
+    }));
+
+    const drawFrame = (now) => {
+      if (!isRunning) return;
+      rafId = requestAnimationFrame(drawFrame);
+
+      if (lastTime === 0) lastTime = now;
+      const elapsed = Math.min(50, now - lastTime);
+      lastTime = now;
+      accumulator += elapsed;
+      if (accumulator < FIXED_STEP_MS - 0.5) return;
+
+      let steps = 0;
+      while (accumulator >= FIXED_STEP_MS - 0.5 && steps < 3) {
+        accumulator = Math.max(0, accumulator - FIXED_STEP_MS);
+        steps += 1;
+      }
 
       if (!stateRef.current.enabled) {
-        rafId = requestAnimationFrame(draw);
+        ctx.clearRect(0, 0, width, height);
+        stopLoop();
         return;
       }
 
+      ctx.clearRect(0, 0, width, height);
       const dark = stateRef.current.isDark;
-      const cones = dark ? getLampCones() : [];
-      tick += 1;
+      const cones = dark ? cachedCones : [];
+      if (!reducedMotion) tick += steps;
 
       for (const f of flakes) {
         if (!reducedMotion) {
-          f.y += f.speedY;
-          f.x += f.drift + Math.sin(tick * f.swayFreq + f.phase) * f.swayAmp;
+          for (let s = 0; s < steps; s++) {
+            const sampleTick = tick - (steps - 1 - s);
+            f.y += f.speedY;
+            f.x += f.drift + Math.sin(sampleTick * f.swayFreq + f.phase) * f.swayAmp;
+          }
 
           if (f.y > height + 8) {
             f.y = -8;
@@ -122,19 +144,71 @@ const SnowfallOverlay = ({ enabled = true, isDark = false, lampRefs = [] }) => {
         }
         ctx.fill();
       }
+    };
 
-      if (!reducedMotion) {
-        rafId = requestAnimationFrame(draw);
+    const startLoop = () => {
+      if (isRunning || document.hidden || !stateRef.current.enabled) return;
+      isRunning = true;
+      lastTime = 0;
+      accumulator = 0;
+      updateLampCones();
+      rafId = requestAnimationFrame(drawFrame);
+    };
+
+    const stopLoop = () => {
+      isRunning = false;
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
       }
     };
 
-    draw();
+    const handleVisibility = () => {
+      if (document.hidden) stopLoop();
+      else startLoop();
+    };
+
+    const handleScroll = () => {
+      if (stateRef.current.isDark) updateLampCones();
+    };
+
+    window.addEventListener("resize", resize);
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    document.addEventListener("visibilitychange", handleVisibility);
+
+    // Expose wake trigger when `enabled` toggles back on
+    canvas.__wakeSnow = () => {
+      if (stateRef.current.enabled) startLoop();
+      else {
+        ctx.clearRect(0, 0, width, height);
+        stopLoop();
+      }
+    };
+
+    if (reducedMotion) {
+      // Draw a single serene static frame for reduced-motion users
+      isRunning = true;
+      lastTime = -FIXED_STEP_MS;
+      accumulator = FIXED_STEP_MS;
+      drawFrame(0);
+      stopLoop();
+    } else {
+      startLoop();
+    }
 
     return () => {
-      cancelAnimationFrame(rafId);
+      stopLoop();
       window.removeEventListener("resize", resize);
+      window.removeEventListener("scroll", handleScroll);
+      document.removeEventListener("visibilitychange", handleVisibility);
+      delete canvas.__wakeSnow;
     };
   }, []);
+
+  // Restart/stop loop cleanly whenever `enabled` or `isDark` changes
+  useEffect(() => {
+    canvasRef.current?.__wakeSnow?.();
+  }, [enabled, isDark, lampRefs]);
 
   return (
     <canvas

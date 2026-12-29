@@ -89,7 +89,8 @@ const WinterLedgeStage = ({
     const setupCanvas = () => {
       width = Math.max(220, container.clientWidth);
       stageWidthRef.current = width;
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      // Cap DPR at 1.5 for crisp visuals with significantly lower GPU fill rate
+      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(STAGE_HEIGHT * dpr);
       canvas.style.width = `${width}px`;
@@ -121,10 +122,11 @@ const WinterLedgeStage = ({
     };
     initHeightMap();
 
-    // Matter.js Engine Setup
+    // Matter.js Engine Setup (enableSleeping avoids wasted physics ticks on resting objects!)
     const { Engine, World, Bodies, Body, Composite, Events } = Matter;
     const engine = Engine.create({
       gravity: { x: 0, y: 1.05 },
+      enableSleeping: true,
     });
     engineRef.current = engine;
 
@@ -299,6 +301,61 @@ const WinterLedgeStage = ({
     createGiftEntity(treeX - 2, groundY - 32, 15, GIFT_PALETTES[3]);
 
     // Check high-impact shatter OR gentle stacking snowball -> snowman on collisions
+    const tryMergePair = (a, b, relaxed = false) => {
+      if (mergeCooldown > 0 || !a || !b) return false;
+
+      // Snowball + Snowball => 2-tier Snowman
+      if (a.kind === "snowball" && b.kind === "snowball") {
+        const dx = Math.abs(a.body.position.x - b.body.position.x);
+        const lower = a.body.position.y >= b.body.position.y ? a : b;
+        const upper = lower === a ? b : a;
+        const dy = lower.body.position.y - upper.body.position.y;
+        const maxR = Math.max(lower.r, upper.r);
+        const fits = relaxed
+          ? dx < maxR * 1.15 && dy > maxR * 0.25 && dy < lower.r + upper.r + 16
+          : dx < maxR * 0.95 && dy > maxR * 0.45;
+        if (fits) {
+          const baseR = Math.min(18, Math.max(12, maxR));
+          const mx = relaxed ? lower.body.position.x : (a.body.position.x + b.body.position.x) / 2;
+          const my = Math.min(groundY - baseR * 1.6, lower.body.position.y - baseR * 0.5);
+          World.remove(engine.world, [a.body, b.body]);
+          entities = entities.filter((e) => e !== a && e !== b);
+          createSnowmanEntity(mx, my, 2, baseR);
+          enforceSnowCap();
+          mergeCooldown = 25;
+          return true;
+        }
+      }
+
+      // Snowball on top of 2-tier Snowman => 3-tier Snowman with top hat!
+      if (
+        (a.kind === "snowman" && a.tiers === 2 && b.kind === "snowball") ||
+        (b.kind === "snowman" && b.tiers === 2 && a.kind === "snowball")
+      ) {
+        const man = a.kind === "snowman" ? a : b;
+        const ball = man === a ? b : a;
+        const dx = Math.abs(man.body.position.x - ball.body.position.x);
+        const fits = relaxed
+          ? dx < man.baseR * 1.35 &&
+            ball.body.position.y < man.body.position.y - man.baseR * 0.2 &&
+            ball.body.position.y > man.body.position.y - man.totalH - ball.r - 18
+          : dx < man.baseR * 1.2 && ball.body.position.y < man.body.position.y - man.baseR * 0.6;
+        if (fits) {
+          const mx = man.body.position.x;
+          const baseR = man.baseR;
+          const my = Math.min(groundY - baseR * 2.2, man.body.position.y - baseR * 0.5);
+          World.remove(engine.world, [man.body, ball.body]);
+          entities = entities.filter((e) => e !== man && e !== ball);
+          createSnowmanEntity(mx, my, 3, baseR);
+          enforceSnowCap();
+          mergeCooldown = 30;
+          return true;
+        }
+      }
+
+      return false;
+    };
+
     const handleCollision = (event) => {
       for (const pair of event.pairs) {
         const a = entities.find((e) => e.body === pair.bodyA && !e.fading);
@@ -325,49 +382,8 @@ const WinterLedgeStage = ({
           }
         }
 
-        if (mergeCooldown > 0 || !a || !b) continue;
         if (isHoldingA || isHoldingB) continue;
-
-        // Snowball + Snowball => 2-tier Snowman
-        if (a.kind === "snowball" && b.kind === "snowball") {
-          const dx = Math.abs(a.body.position.x - b.body.position.x);
-          const lower = a.body.position.y >= b.body.position.y ? a : b;
-          const upper = lower === a ? b : a;
-          const dy = lower.body.position.y - upper.body.position.y;
-          const maxR = Math.max(lower.r, upper.r);
-          if (dx < maxR * 0.95 && dy > maxR * 0.45) {
-            const baseR = Math.min(18, Math.max(12, maxR));
-            const mx = (a.body.position.x + b.body.position.x) / 2;
-            const my = groundY - baseR * 1.6;
-            World.remove(engine.world, [a.body, b.body]);
-            entities = entities.filter((e) => e !== a && e !== b);
-            createSnowmanEntity(mx, Math.min(my, lower.body.position.y - baseR * 0.5), 2, baseR);
-            enforceSnowCap();
-            mergeCooldown = 25;
-            return;
-          }
-        }
-
-        // Snowball on top of 2-tier Snowman => 3-tier Snowman with top hat!
-        if (
-          (a.kind === "snowman" && a.tiers === 2 && b.kind === "snowball") ||
-          (b.kind === "snowman" && b.tiers === 2 && a.kind === "snowball")
-        ) {
-          const man = a.kind === "snowman" ? a : b;
-          const ball = man === a ? b : a;
-          const dx = Math.abs(man.body.position.x - ball.body.position.x);
-          if (dx < man.baseR * 1.2 && ball.body.position.y < man.body.position.y - man.baseR * 0.6) {
-            const mx = man.body.position.x;
-            const baseR = man.baseR;
-            const my = Math.min(groundY - baseR * 2.2, man.body.position.y - baseR * 0.5);
-            World.remove(engine.world, [man.body, ball.body]);
-            entities = entities.filter((e) => e !== man && e !== ball);
-            createSnowmanEntity(mx, my, 3, baseR);
-            enforceSnowCap();
-            mergeCooldown = 30;
-            return;
-          }
-        }
+        if (tryMergePair(a, b, false)) return;
       }
     };
     Events.on(engine, "collisionStart", handleCollision);
@@ -387,7 +403,7 @@ const WinterLedgeStage = ({
         if (ent.fading) continue;
         const bx = ent.body.position.x;
         const by = ent.body.position.y;
-        const pad = 7;
+        const pad = 12; // Generous grab area so gifts/snowballs never feel slippery
         if (ent.kind === "snowball") {
           const dist = Math.hypot(x - bx, y - by);
           if (dist <= ent.r + pad) return ent;
@@ -425,17 +441,18 @@ const WinterLedgeStage = ({
       const { x, y } = getPointerPos(e);
       const hit = hitTestEntity(x, y);
       if (hit) {
-        canvas.setPointerCapture?.(e.pointerId);
+        Matter.Sleeping.set(hit.body, false);
         Body.setAngularVelocity(hit.body, 0);
+        const now = performance.now();
         dragState = {
           mode: "body",
+          pointerId: e.pointerId,
           entity: hit,
           offsetX: hit.body.position.x - x,
           offsetY: hit.body.position.y - y,
-          lastX: x,
-          lastY: y,
-          vx: 0,
-          vy: 0,
+          targetX: hit.body.position.x,
+          targetY: hit.body.position.y,
+          samples: [{ x, y, t: now }],
         };
         canvas.style.cursor = "grabbing";
         e.preventDefault();
@@ -443,10 +460,10 @@ const WinterLedgeStage = ({
       }
 
       // Start carving snow if near the bottom snowdrift strip
-      if (y >= STAGE_HEIGHT - 36) {
-        canvas.setPointerCapture?.(e.pointerId);
+      if (y >= STAGE_HEIGHT - 38) {
         dragState = {
           mode: "carve",
+          pointerId: e.pointerId,
           x,
           y,
           lastX: x,
@@ -465,23 +482,30 @@ const WinterLedgeStage = ({
         const hit = hitTestEntity(x, y);
         if (hit) {
           canvas.style.cursor = "grab";
-        } else if (y >= STAGE_HEIGHT - 36) {
+        } else if (y >= STAGE_HEIGHT - 38) {
           canvas.style.cursor = "ew-resize";
         } else {
           canvas.style.cursor = "default";
         }
         return;
       }
+      if (e.pointerId !== undefined && dragState.pointerId !== e.pointerId) return;
 
       if (dragState.mode === "body") {
-        const nx = Math.max(18, Math.min(width - 18, x + dragState.offsetX));
-        const ny = Math.max(18, Math.min(groundY - 10, y + dragState.offsetY));
-        dragState.vx = (x - dragState.lastX) * 0.65;
-        dragState.vy = (y - dragState.lastY) * 0.65;
-        dragState.lastX = x;
-        dragState.lastY = y;
-        Body.setPosition(dragState.entity.body, { x: nx, y: ny });
-        Body.setVelocity(dragState.entity.body, { x: 0, y: 0 });
+        const ent = dragState.entity;
+        const halfW = ent.kind === "gift" ? ent.w / 2 : ent.kind === "snowball" ? ent.r : ent.baseR * 0.88;
+        const halfH = ent.kind === "gift" ? ent.h / 2 : ent.kind === "snowball" ? ent.r : ent.totalH / 2;
+        const nx = Math.max(halfW + 4, Math.min(width - halfW - 4, x + dragState.offsetX));
+        const ny = Math.max(halfH + 4, Math.min(groundY - halfH, y + dragState.offsetY));
+        dragState.targetX = nx;
+        dragState.targetY = ny;
+
+        // Keep short sliding window of pointer samples for accurate throw velocity
+        const now = performance.now();
+        dragState.samples.push({ x, y, t: now });
+        while (dragState.samples.length > 6 && now - dragState.samples[0].t > 90) {
+          dragState.samples.shift();
+        }
       } else if (dragState.mode === "carve") {
         const dx = Math.abs(x - dragState.lastX);
         if (dx > 1.5) {
@@ -502,49 +526,7 @@ const WinterLedgeStage = ({
         if (other === target || other.fading) continue;
 
         // Snowball + Snowball => 2-tier Snowman
-        if (target.kind === "snowball" && other.kind === "snowball") {
-          const dx = Math.abs(target.body.position.x - other.body.position.x);
-          const lower = target.body.position.y >= other.body.position.y ? target : other;
-          const upper = lower === target ? other : target;
-          const dy = lower.body.position.y - upper.body.position.y;
-          const maxR = Math.max(lower.r, upper.r);
-          if (dx < maxR * 1.15 && dy > maxR * 0.25 && dy < lower.r + upper.r + 16) {
-            const baseR = Math.min(18, Math.max(12, maxR));
-            const mx = lower.body.position.x;
-            const my = Math.min(groundY - baseR * 1.6, lower.body.position.y - baseR * 0.5);
-            World.remove(engine.world, [target.body, other.body]);
-            entities = entities.filter((e) => e !== target && e !== other);
-            createSnowmanEntity(mx, my, 2, baseR);
-            enforceSnowCap();
-            mergeCooldown = 25;
-            return true;
-          }
-        }
-
-        // Snowball on top of 2-tier Snowman => 3-tier Snowman with top hat!
-        if (
-          (target.kind === "snowball" && other.kind === "snowman" && other.tiers === 2) ||
-          (other.kind === "snowball" && target.kind === "snowman" && target.tiers === 2)
-        ) {
-          const man = target.kind === "snowman" ? target : other;
-          const ball = man === target ? other : target;
-          const dx = Math.abs(man.body.position.x - ball.body.position.x);
-          if (
-            dx < man.baseR * 1.35 &&
-            ball.body.position.y < man.body.position.y - man.baseR * 0.2 &&
-            ball.body.position.y > man.body.position.y - man.totalH - ball.r - 18
-          ) {
-            const mx = man.body.position.x;
-            const baseR = man.baseR;
-            const my = Math.min(groundY - baseR * 2.2, man.body.position.y - baseR * 0.5);
-            World.remove(engine.world, [man.body, ball.body]);
-            entities = entities.filter((e) => e !== man && e !== ball);
-            createSnowmanEntity(mx, my, 3, baseR);
-            enforceSnowCap();
-            mergeCooldown = 30;
-            return true;
-          }
-        }
+        if (tryMergePair(target, other, true)) return true;
       }
       return false;
     };
@@ -552,13 +534,26 @@ const WinterLedgeStage = ({
     const handlePointerUp = () => {
       if (!dragState) return;
       if (dragState.mode === "body") {
-        const { entity: released, vx, vy } = dragState;
+        const { entity: released, samples } = dragState;
         dragState = null;
         canvas.style.cursor = "default";
+        Matter.Sleeping.set(released.body, false);
+
+        // Compute silky throw velocity from recent pointer sample window
+        let vx = 0;
+        let vy = 0;
+        if (samples && samples.length >= 2) {
+          const first = samples[0];
+          const last = samples[samples.length - 1];
+          const dt = Math.max(12, last.t - first.t);
+          vx = ((last.x - first.x) / dt) * 14.5;
+          vy = ((last.y - first.y) / dt) * 14.5;
+        }
+
         if (!tryMergeAt(released)) {
           Body.setVelocity(released.body, {
-            x: Math.max(-14, Math.min(14, vx)),
-            y: Math.max(-14, Math.min(14, vy)),
+            x: Math.max(-16, Math.min(16, vx)),
+            y: Math.max(-16, Math.min(16, vy)),
           });
         }
         return;
@@ -614,6 +609,47 @@ const WinterLedgeStage = ({
       return Math.max(0, 1 - Math.min(d1, d2));
     };
 
+    // Cache snowdrift & lamp pool gradients instead of allocating every frame
+    let cachedSnowKey = "";
+    let cachedSnowGrad = null;
+    let cachedPool1 = null;
+    let cachedPool2 = null;
+
+    const getSnowGradients = (dark) => {
+      const key = `${dark ? "d" : "l"}-${width}`;
+      if (key === cachedSnowKey && cachedSnowGrad) {
+        return { snowGrad: cachedSnowGrad, pool1: cachedPool1, pool2: cachedPool2 };
+      }
+      cachedSnowKey = key;
+      const grad = ctx.createLinearGradient(0, STAGE_HEIGHT - 22, 0, STAGE_HEIGHT);
+      if (dark) {
+        grad.addColorStop(0, "#dbe5f2");
+        grad.addColorStop(1, "#a7b8ce");
+      } else {
+        grad.addColorStop(0, "#ffffff");
+        grad.addColorStop(1, "#e6eef7");
+      }
+      cachedSnowGrad = grad;
+
+      if (dark) {
+        const p1 = ctx.createRadialGradient(width * 0.48, STAGE_HEIGHT - 4, 6, width * 0.48, STAGE_HEIGHT - 4, 108);
+        p1.addColorStop(0, "rgba(255, 224, 130, 0.45)");
+        p1.addColorStop(0.55, "rgba(255, 200, 90, 0.16)");
+        p1.addColorStop(1, "rgba(255, 200, 90, 0)");
+        cachedPool1 = p1;
+
+        const p2 = ctx.createRadialGradient(width * 0.85, STAGE_HEIGHT - 4, 6, width * 0.85, STAGE_HEIGHT - 4, 108);
+        p2.addColorStop(0, "rgba(255, 224, 130, 0.45)");
+        p2.addColorStop(0.55, "rgba(255, 200, 90, 0.16)");
+        p2.addColorStop(1, "rgba(255, 200, 90, 0)");
+        cachedPool2 = p2;
+      } else {
+        cachedPool1 = null;
+        cachedPool2 = null;
+      }
+      return { snowGrad: cachedSnowGrad, pool1: cachedPool1, pool2: cachedPool2 };
+    };
+
     // Draw helpers
     const drawSnowdrift = (dark) => {
       ctx.save();
@@ -635,28 +671,16 @@ const WinterLedgeStage = ({
       ctx.lineTo(width, STAGE_HEIGHT);
       ctx.closePath();
 
-      const grad = ctx.createLinearGradient(0, STAGE_HEIGHT - 22, 0, STAGE_HEIGHT);
-      if (dark) {
-        grad.addColorStop(0, "#dbe5f2");
-        grad.addColorStop(1, "#a7b8ce");
-      } else {
-        grad.addColorStop(0, "#ffffff");
-        grad.addColorStop(1, "#e6eef7");
-      }
-      ctx.fillStyle = grad;
+      const { snowGrad, pool1, pool2 } = getSnowGradients(dark);
+      ctx.fillStyle = snowGrad;
       ctx.fill();
 
       // Warm golden light pools on the snow under both lamps in dark mode
-      if (dark) {
-        for (const ratio of [0.48, 0.85]) {
-          const lx = width * ratio;
-          const pool = ctx.createRadialGradient(lx, STAGE_HEIGHT - 4, 6, lx, STAGE_HEIGHT - 4, 108);
-          pool.addColorStop(0, "rgba(255, 224, 130, 0.45)");
-          pool.addColorStop(0.55, "rgba(255, 200, 90, 0.16)");
-          pool.addColorStop(1, "rgba(255, 200, 90, 0)");
-          ctx.fillStyle = pool;
-          ctx.fill();
-        }
+      if (dark && pool1 && pool2) {
+        ctx.fillStyle = pool1;
+        ctx.fill();
+        ctx.fillStyle = pool2;
+        ctx.fill();
       }
       ctx.restore();
     };
@@ -912,15 +936,50 @@ const WinterLedgeStage = ({
       ctx.restore();
     };
 
-    // Main animation loop
-    let rafId;
+    // Main animation loop — locked 30fps render with 2 fixed 60Hz Matter.js sub-steps!
+    // Pauses automatically when tab is hidden or banner is scrolled offscreen.
+    let rafId = null;
+    let isInView = true;
+    let isTabVisible = !document.hidden;
+    let running = false;
+    let lastTime = 0;
+    let accumulator = 0;
+    const FIXED_STEP_MS = 1000 / 60;
     let frame = 0;
 
-    const tick = () => {
-      frame += 1;
-      if (mergeCooldown > 0) mergeCooldown -= 1;
+    const pinDraggedBody = () => {
+      if (dragState?.mode === "body" && !dragState.entity.fading) {
+        Matter.Sleeping.set(dragState.entity.body, false);
+        Body.setPosition(dragState.entity.body, {
+          x: dragState.targetX,
+          y: dragState.targetY,
+        });
+        Body.setVelocity(dragState.entity.body, { x: 0, y: 0 });
+        Body.setAngularVelocity(dragState.entity.body, 0);
+      }
+    };
 
-      Engine.update(engine, 1000 / 60);
+    const tick = (now) => {
+      if (!running) return;
+      rafId = requestAnimationFrame(tick);
+
+      if (lastTime === 0) lastTime = now;
+      const elapsed = Math.min(50, now - lastTime);
+      lastTime = now;
+      accumulator += elapsed;
+      if (accumulator < FIXED_STEP_MS - 0.5) return;
+
+      // Fixed 60Hz physics sub-steps (silky 60fps on 60Hz, real-time on 120/144Hz)
+      let steps = 0;
+      while (accumulator >= FIXED_STEP_MS - 0.5 && steps < 3) {
+        frame += 1;
+        if (mergeCooldown > 0) mergeCooldown -= 1;
+        pinDraggedBody();
+        Engine.update(engine, FIXED_STEP_MS);
+        pinDraggedBody();
+        accumulator = Math.max(0, accumulator - FIXED_STEP_MS);
+        steps += 1;
+      }
 
       // Smooth snow replenishment + gentle settling
       if (settingsRef.current.snowEnabled && frame % 4 === 0) {
@@ -985,7 +1044,7 @@ const WinterLedgeStage = ({
       if (particles.length > 0) {
         const nextParticles = [];
         for (const p of particles) {
-          p.vy += 0.22; // gravity
+          p.vy += 0.22;
           p.vx *= 0.985;
           p.x += p.vx;
           p.y += p.vy;
@@ -997,7 +1056,7 @@ const WinterLedgeStage = ({
             if (idx >= 0 && idx < heightMap.length) {
               heightMap[idx] = Math.min(22, heightMap[idx] + 0.35);
             }
-            p.life = Math.min(p.life, 6);
+            p.life = Math.min(p.life, 12);
             p.vy *= -0.18;
             p.vx *= 0.6;
           }
@@ -1016,13 +1075,47 @@ const WinterLedgeStage = ({
         particles = nextParticles;
       }
 
-      rafId = requestAnimationFrame(tick);
+      // No trailing rAF call needed — scheduled at top of tick() while `running === true`
     };
 
-    tick();
+    const syncLoop = () => {
+      const shouldRun = isInView && isTabVisible;
+      if (shouldRun && !running) {
+        running = true;
+        lastTime = 0;
+        accumulator = 0;
+        rafId = requestAnimationFrame(tick);
+      } else if (!shouldRun && running) {
+        running = false;
+        if (rafId !== null) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+      }
+    };
+
+    const onVisibility = () => {
+      isTabVisible = !document.hidden;
+      syncLoop();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+
+    const viewObserver = new IntersectionObserver(
+      (entries) => {
+        isInView = entries[0]?.isIntersecting ?? true;
+        syncLoop();
+      },
+      { threshold: 0 }
+    );
+    viewObserver.observe(container);
+
+    syncLoop();
 
     return () => {
-      cancelAnimationFrame(rafId);
+      running = false;
+      if (rafId !== null) cancelAnimationFrame(rafId);
+      viewObserver.disconnect();
+      document.removeEventListener("visibilitychange", onVisibility);
       resizeObserver.disconnect();
       Events.off(engine, "collisionStart", handleCollision);
       canvas.removeEventListener("pointerdown", handlePointerDown);

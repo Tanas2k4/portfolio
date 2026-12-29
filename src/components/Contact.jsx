@@ -6,6 +6,7 @@ import { BiSend } from "react-icons/bi";
 import Button from "./ui/Button";
 import { FaCheckCircle } from "react-icons/fa";
 import { IoMdCloseCircle } from "react-icons/io";
+import { getFontFamily, getLocaleCode, pickLang } from "../utils/i18n";
 
 const EMAILJS_SERVICE_ID = "service_0p9m5eb";
 const EMAILJS_TEMPLATE_ID = "template_nyef1nf";
@@ -23,7 +24,7 @@ const Contact = () => {
     e.preventDefault();
     setStatus("loading");
     const now = new Date();
-    const time = now.toLocaleString(language === "en" ? "en-US" : "vi-VN", {
+    const time = now.toLocaleString(getLocaleCode(language), {
       dateStyle: "medium",
       timeStyle: "short",
     });
@@ -53,9 +54,7 @@ const Contact = () => {
     <section
       id="contact"
       className="w-full py-4 bg-transparent"
-      style={{
-        fontFamily: language === "vi" ? "Inter, sans-serif" : "inherit",
-      }}
+      style={{ fontFamily: getFontFamily(language) }}
     >
       <div className="w-full">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-12 lg:gap-16">
@@ -107,7 +106,7 @@ const Contact = () => {
                   ref={nameRef}
                   type="text"
                   required
-                  placeholder={language === "en" ? "Name" : "Tên của bạn"}
+                  placeholder={pickLang(language, { en: "Name", vi: "Tên của bạn", ja: "お名前" })}
                   className="w-full px-5 py-4 border border-[var(--border-primary)] rounded-none text-sm bg-transparent text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition-all outline-none focus:border-[var(--text-primary)]"
                 />
               </div>
@@ -127,7 +126,7 @@ const Contact = () => {
                   ref={messageRef}
                   required
                   rows="5"
-                  placeholder={language === "en" ? "Message" : "Tin nhắn..."}
+                  placeholder={pickLang(language, { en: "Message", vi: "Tin nhắn...", ja: "メッセージ..." })}
                   className="w-full px-5 py-4 border border-[var(--border-primary)] rounded-none text-sm bg-transparent text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition-all outline-none resize-none focus:border-[var(--text-primary)]"
                 />
               </div>
@@ -139,9 +138,9 @@ const Contact = () => {
                 size="lg"
                 className="w-full"
               >
-                {status === "loading" && <span>{language === "en" ? "Sending..." : "Đang gửi..."}</span>}
-                {status === "success" && <span className="text-green-600 flex items-center gap-1.5"><FaCheckCircle />{language === "en" ? "Message sent!" : "Đã gửi thành công!"}</span>}
-                {status === "error" && <span className="text-red-500 flex items-center gap-1.5"><IoMdCloseCircle />{language === "en" ? "Failed. Try again." : "Lỗi, thử lại nhé."}</span>}
+                {status === "loading" && <span>{pickLang(language, { en: "Sending...", vi: "Đang gửi...", ja: "送信中..." })}</span>}
+                {status === "success" && <span className="text-green-600 flex items-center gap-1.5"><FaCheckCircle />{pickLang(language, { en: "Message sent!", vi: "Đã gửi thành công!", ja: "送信しました！" })}</span>}
+                {status === "error" && <span className="text-red-500 flex items-center gap-1.5"><IoMdCloseCircle />{pickLang(language, { en: "Failed. Try again.", vi: "Lỗi, thử lại nhé.", ja: "送信に失敗しました。" })}</span>}
                 {status === "idle" && <><span>{t.contactMe}</span><BiSend size={16} /></>}
               </Button>
             </form>

@@ -350,6 +350,11 @@
   scroll-behavior: smooth;
 }
 
+.terminal-font,
+.terminal-font * {
+  font-family: 'Fira Code Nerd Font', 'FiraCode Nerd Font', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
+}
+
 /* Custom Scrollbar */
 ::-webkit-scrollbar {
   width: 6px;

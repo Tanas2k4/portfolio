@@ -19,12 +19,20 @@ export const AppProvider = ({ children }) => {
     if (typeof window === "undefined") return true;
     return localStorage.getItem("snowEnabled") !== "false";
   });
-  const [language, setLanguage] = useState(() => {
+  const [language, setLanguageState] = useState(() => {
     if (typeof window !== "undefined") {
-      return localStorage.getItem("language") || "en";
+      const saved = localStorage.getItem("language");
+      if (saved === "en" || saved === "vi" || saved === "ja") return saved;
     }
     return "en";
   });
+
+  const setLanguage = (code) => {
+    if (code === "en" || code === "vi" || code === "ja") {
+      setLanguageState(code);
+      localStorage.setItem("language", code);
+    }
+  };
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
@@ -51,10 +59,11 @@ export const AppProvider = ({ children }) => {
   };
 
   const toggleLanguage = () => {
-    setLanguage((prev) => {
-      const newLang = prev === "en" ? "vi" : "en";
-      localStorage.setItem("language", newLang);
-      return newLang;
+    setLanguageState((prev) => {
+      const order = ["en", "vi", "ja"];
+      const next = order[(order.indexOf(prev) + 1) % order.length];
+      localStorage.setItem("language", next);
+      return next;
     });
   };
 
@@ -91,8 +100,7 @@ export const AppProvider = ({ children }) => {
           >
             Rookwork
           </a>
-          . Final-year Software Engineering student, Linux user, and backend
-          developer focused on .NET and Spring Boot.
+          . Recent Software Engineering graduate, and quite into Linux.
         </>
       ),
       goToGithub: "Go to GitHub",
@@ -238,9 +246,7 @@ export const AppProvider = ({ children }) => {
           >
             Rookwork
           </a>
-          . Sinh viên năm cuối ngành Kỹ thuật Phần mềm, sử dụng Linux làm hệ điều
-          hành chính và tập trung phát triển backend với .NET và Spring
-          Boot.{" "}
+          . Kỹ sư phần mềm trẻ mới ra trường và cũng khá thích Linux.{" "}
         </>
       ),
       goToGithub: "Đến GitHub",
@@ -355,9 +361,144 @@ export const AppProvider = ({ children }) => {
       hutechIDESummary:
         "HUTECH IDE cung cấp môi trường lập trình đơn giản với syntax highlighting, gợi ý code và tính năng báo lỗi. Nó hỗ trợ C/C++, Java và Python, cho phép người dùng viết và test code hiệu quả. Nền tảng cũng bao gồm công cụ debug cơ bản và cung cấp cả theme tối và sáng. Nó có sẵn trên cả phiên bản web và desktop để sử dụng linh hoạt.",
     },
+    ja: {
+      //Navbar
+      home: "ホーム",
+      projects: "プロジェクト",
+      blog: "ブログ",
+      contact: "お問い合わせ",
+
+      // Intro
+      helloIm: "こんにちは！私は",
+      myname: "TRAN TRONG TAN",
+      location:
+        "2004年、ベトナム・ベンチェ出身 | HUTECH大学（2022 - 現在）",
+      introDescription: (
+        <>
+          <a
+            href="https://askly.forum/"
+            target="_blank"
+            rel="noreferrer"
+            className="font-semibold hover:underline text-pink-600 transition-colors"
+          >
+            askly
+          </a>{" "}
+          の開発者・{" "}
+          <a
+            href="https://warmdrobe.rookwork.asia/"
+            target="_blank"
+            rel="noreferrer"
+            className="font-semibold hover:underline text-pink-600 transition-colors"
+          >
+            Rookwork
+          </a>{" "}
+          の共同開発者。新卒のソフトウェアエンジニアで、Linux もけっこう好きです。
+        </>
+      ),
+      goToGithub: "GitHubへ",
+      downloadCV: "履歴書をダウンロード",
+      connect: "つながる",
+      // About Me
+      abProjects: "プロジェクト",
+      abAwards: "受賞・コンテスト",
+      abCertificates: "資格",
+      // Tech
+      technologies: "技術スタック",
+      // Projects
+      myProjects: "プロジェクト一覧",
+      rookworkShortDesc:
+        "タスク・タイムライン・カレンダーを統合したチーム管理ワークスペース（Web & Desktop）",
+      apiForPicSocialWebApp: "PicSocial Webアプリ向け REST API",
+      forStudentTeamWork: "学生チーム向けコラボレーションツール",
+      forStudentLearnCode: "プログラミング初学者向け IDE",
+      viewDetails: "詳細を見る",
+      //blog
+      myBlog: "ブログ",
+      viewAllPosts: "すべて見る",
+      readMore: "続きを読む",
+      // Contact
+      getInTouch: "お問い合わせ",
+      contactDescription:
+        "ご連絡の際は、下のフォームまたはメールからお気軽にどうぞ。確認次第お返事いたします。",
+      contactMe: "送信する",
+      // Project Pages
+      backToHome: "ホーム",
+      overview: "概要",
+      techStack: "技術スタック",
+      keyFeatures: "主な機能",
+      technologiesUsed: "使用技術",
+      overallSummary: "まとめ",
+      tryLiveDemo: "ライブデモ",
+      viewSourceCode: "ソースコード",
+      // Rookwork
+      rookworkSubtitle:
+        "タスク管理・タイムライン・カレンダー・リアルタイム連携をひとつにまとめたワークスペース",
+      rookworkDesc:
+        "Rookwork は Warmdrobe チームと共同開発したプロジェクト・チーム管理プラットフォームで、Project Lead & Software Engineer を担当しています。Spring Boot 4 (Java 21)、PostgreSQL、React 19 + Electron で構築し、カンバンボード、リスト表示、依存関係付きガントチャート、カレンダー、作業ログ、リアルタイム通知を Web とデスクトップの両方で提供します。",
+      rookworkFeature1:
+        "マルチビュー対応：ドラッグ＆ドロップのカンバンボード、リスト表示、依存関係付きガントタイムライン、カレンダー、概要ダッシュボード",
+      rookworkFeature2:
+        "柔軟なワークフロー：動的プロジェクトステータス、状態遷移ルール、カスタム Issue 種別、サブタスク、複数担当者割り当て",
+      rookworkFeature3:
+        "リアルタイム連携：WebSocket 通知、アクティビティ履歴、作業ログ、リアクション付きリッチテキストコメント（TipTap）",
+      rookworkFeature4:
+        "AWS クラウド基盤：添付ファイル保存に AWS S3、招待・OTP メールに AWS SES、秘密情報管理に Secrets Manager を採用",
+      rookworkFeature5:
+        "実践的なセキュリティ：Spring Security + JWT（リフレッシュトークン）、Google ログイン、試行回数制限付き OTP、Bucket4j レート制限、Jsoup / DOMPurify による XSS 対策",
+      rookworkFeature6:
+        "クロスプラットフォーム：React 19 + TypeScript + TailwindCSS v4 を Electron デスクトップ版と同時提供、26本の Flyway マイグレーションで DB を管理",
+      rookworkSummary:
+        "Rookwork はシンプルで集中できるチーム開発を目指して開発したプロダクトです。バックエンドは Spring Boot 4 + PostgreSQL + Flyway + AWS S3/SES + WebSocket で堅牢に構築し、フロントエンドは React 19 + TypeScript でブラウザと Electron デスクトップの両方に対応しています。",
+      rookworkStatusNote:
+        "※現在サーバーは一時停止中ですが、再デプロイを計画しています。",
+      // Zein Team Planner
+      zeinTeamPlannerSubtitle: "学生チーム向けの総合プロジェクト管理ツール",
+      zeinTeamPlannerDesc:
+        "Zein Team Planner は学生チーム向けに設計されたプロジェクト管理プラットフォームです。基礎を学び終えて最初に完成させた Web アプリのためバックエンドに注力しており、HTML/CSS の画面は AI 生成が中心です（少し AI っぽさがあります）。それでも多くのことを学べた大切な初作品なので、記録として残しています。",
+      zeinTeamPlannerFeature1: "タスク（Tasks）とイベント予定（Events）の管理",
+      zeinTeamPlannerFeature2: "各タスクへの担当者割り当て",
+      zeinTeamPlannerFeature3: "タスク状態の分類・表示（Todo / In Progress / Done）",
+      zeinTeamPlannerFeature4: "期限と作成日の管理",
+      zeinTeamPlannerFeature5: "カレンダービューでタスク・イベントを追跡",
+      zeinTeamPlannerFeature6: "グラフと詳細インサイトを備えたダッシュボード",
+      zeinTeamPlannerFeature7: "操作やアクティビティごとの通知機能",
+      zeinTeamPlannerSummary:
+        "ASP.NET Core、Entity Framework、SQL Server、Bootstrap 5 で構築したタスク・イベント管理 Web アプリです。担当割り当て、ステータス管理、カレンダー統合、ダッシュボード可視化、リアルタイム通知を備えています。",
+      // Zein IDE
+      zeinIDESubtitle: "プログラミング初学者向けコードエディタ",
+      zeinIDEDesc: (
+        <>
+          Zein IDE は Eclipse Theia フレームワークで構築された、ブラウザとデスクトップ両対応の IDE です。拡張性が高くカスタマイズ可能な開発環境を提供し、学生向けに調整された{" "}
+          <Link
+            to="/home/hutech-ide"
+            className="underline font-semibold text-[var(--text-primary)] hover:opacity-80"
+          >
+            HUTECH IDE
+          </Link>{" "}
+          の基盤にもなっています。
+        </>
+      ),
+      zeinIDEDemoNotePrefix: "※このデモは以下から直接視聴することもできます：",
+      zeinIDEFeature1: "シンタックスハイライトと基本的なコード補完",
+      zeinIDEFeature2: "複数言語に対応：C/C++、Java、Python",
+      zeinIDEFeature3: "エラー表示と基本的なデバッグツールを搭載",
+      zeinIDEFeature4: "ブラウザ版・デスクトップ版の両方で動作",
+      zeinIDEFeature5: "ダーク／ライトなどの複数テーマに対応",
+      zeinIDEFeature6:
+        "コードを直接生成せず、考え方や問題解決のヒントを提示する AI アシスタントを統合",
+      zeinIDESummary:
+        "Zein IDE は Eclipse Theia をベースにしたブラウザ／デスクトップ対応のモジュラー IDE です。C/C++・Java・Python に対応し、シンタックスハイライト、エラー表示、デバッグ、テーマ切り替え、AI 学習サポートを備え、HUTECH IDE の土台となっています。",
+      // HUTECH IDE
+      hutechIDESubtitle:
+        "HUTECH 大学の学生向けに特化したコーディング実習用 IDE",
+      hutechIDEDesc:
+        "HUTECH IDE は Zein IDE をベースに HUTECH 大学の学生向けにカスタマイズしたプラットフォームです。演習や課題に取り組みながらフィードバックを受け取れる学習環境を提供します。",
+      hutechIDESummary:
+        "シンタックスハイライト、コード補完、エラー表示を備えたシンプルな開発環境で、C/C++・Java・Python の作成とテストを行えます。基本デバッグ機能やダーク／ライトテーマを備え、Web 版とデスクトップ版の両方で利用可能です。",
+    },
   };
 
-  const t = translations[language];
+  const t = translations[language] || translations.en;
 
   const navigateToBlog = (blogSlug) => {
     navigate(`/blog/${blogSlug}`);
@@ -368,6 +509,7 @@ export const AppProvider = ({ children }) => {
     <AppContext.Provider
       value={{
         language,
+        setLanguage,
         toggleLanguage,
         theme,
         isDark: theme === "dark",

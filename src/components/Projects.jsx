@@ -9,6 +9,7 @@ import picsocailApi from "../assets/picSocialApi.png";
 import rookworkLogo from "../assets/rookwork-logo.png";
 
 import TechBadge from "./ui/TechBadge";
+import { getFontFamily } from "../utils/i18n";
 
 const Projects = () => {
   const { language, t } = useApp();
@@ -102,9 +103,7 @@ const Projects = () => {
     <section
       id="projects"
       className="w-full py-4 bg-transparent"
-      style={{
-        fontFamily: language === "vi" ? "Inter, sans-serif" : "inherit",
-      }}
+      style={{ fontFamily: getFontFamily(language) }}
     >
       <div className="w-full">
         {/* Projects List (Row format) */}

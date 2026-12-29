@@ -16,6 +16,7 @@ import HutechIDE from "./projects/HutechIDE";
 import { BiArrowBack } from "react-icons/bi";
 import { BsSnow } from "react-icons/bs";
 import SnowfallOverlay from "./components/winter/SnowfallOverlay";
+import LanguageMenu from "./components/ui/LanguageMenu";
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -28,7 +29,7 @@ function ScrollToTop() {
 }
 
 function SubPageHeader() {
-  const { language, toggleLanguage, isDark, toggleTheme, snowEnabled, toggleSnow } = useApp();
+  const { language, isDark, toggleTheme, snowEnabled, toggleSnow } = useApp();
   return (
     <header className="sticky top-0 left-0 right-0 h-16 bg-[var(--bg-header)] backdrop-blur-md z-50 border-b border-[var(--border-primary)] transition-all duration-300">
       <div className="max-w-5xl mx-auto w-full h-full flex items-center justify-between px-8">
@@ -38,7 +39,11 @@ function SubPageHeader() {
         >
           <BiArrowBack size={18} />
           <span>
-            {language === "en" ? "Back to Portfolio" : "Quay lại Portfolio"}
+            {language === "vi"
+              ? "Quay lại Portfolio"
+              : language === "ja"
+                ? "ポートフォリオへ戻る"
+                : "Back to Portfolio"}
           </span>
         </Link>
 
@@ -76,12 +81,7 @@ function SubPageHeader() {
             }`}
           />
 
-          <button
-            onClick={toggleLanguage}
-            className="text-xs font-bold font-mono px-2.5 py-1 rounded-none text-[var(--text-primary)] hover:opacity-75 cursor-pointer bg-transparent border-0"
-          >
-            {language === "en" ? "VI" : "EN"}
-          </button>
+          <LanguageMenu tone="auto" />
         </div>
       </div>
     </header>

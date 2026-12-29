@@ -5,7 +5,7 @@ import zeinIdeImg from "../assets/zein-ide.png";
 import zeidideai from "../assets/zeinideai.jpg";
 
 const ZeinIDE = () => {
-  const { t } = useApp();
+  const { language, t } = useApp();
 
   return (
     <ProjectLayout
@@ -38,7 +38,7 @@ const ZeinIDE = () => {
           >
             YouTube
           </a>
-          .
+          {language === "ja" ? "" : "."}
         </>
       }
       demoLink="https://www.youtube.com/watch?v=SQ1TVDpBqGw&t=5s"
