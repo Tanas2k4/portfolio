@@ -1,6 +1,6 @@
 /* eslint-disable react-refresh/only-export-components */
 import { useState, useEffect, createContext, useContext } from "react";
-import { useNavigate as useReactNavigate } from "react-router-dom";
+import { useNavigate as useReactNavigate, Link } from "react-router-dom";
 
 const AppContext = createContext();
 
@@ -75,12 +75,12 @@ export const AppProvider = ({ children }) => {
         <>
           Creator of{" "}
           <a
-            href="https://kairo.tanas2k4.dev/"
+            href="https://askly.forum/"
             target="_blank"
             rel="noreferrer"
             className="font-semibold hover:underline text-pink-600 transition-colors"
           >
-            Kairo
+            askly
           </a>{" "}
           and co-creator of{" "}
           <a
@@ -107,6 +107,8 @@ export const AppProvider = ({ children }) => {
       technologies: "Technologies",
       // Projects
       myProjects: "My Projects",
+      rookworkShortDesc:
+        "Unified team & project management workspace (Web & Desktop)",
       forStudentTeamWork: "for student team work",
       forStudentLearnCode: "for student learn code",
       viewDetails: "View Details",
@@ -128,11 +130,32 @@ export const AppProvider = ({ children }) => {
       overallSummary: "Overall Summary",
       tryLiveDemo: "Try Live Demo",
       viewSourceCode: "View Source Code",
+      // Rookwork
+      rookworkSubtitle:
+        "A unified, calm workspace for tasks, timelines, calendars, and real-time team collaboration",
+      rookworkDesc:
+        "Rookwork is a team and project management platform co-created by the Warmdrobe team, where I serve as Project Lead & Software Engineer. Built with Spring Boot 4 (Java 21), PostgreSQL, and React 19 + Electron, it brings Kanban boards, List views, Gantt timelines with dependencies, calendars, work logs, and real-time notifications together across both web and desktop.",
+      rookworkFeature1:
+        "Multi-view workspace: drag-and-drop Kanban Board, List view, Timeline (Gantt with dependencies), Calendar, and Overview dashboard",
+      rookworkFeature2:
+        "Customizable workflows with dynamic project statuses, transition rules, custom issue types, sub-tasks, and multi-assignee issues",
+      rookworkFeature3:
+        "Real-time collaboration via WebSocket notifications, activity streams, work logs, and rich-text comments (TipTap) with emoji reactions",
+      rookworkFeature4:
+        "Cloud infrastructure on AWS: S3 for issue/file attachments, SES for email invitations & OTP flows, and Secrets Manager for config",
+      rookworkFeature5:
+        "Production-grade security: Spring Security with JWT + refresh tokens, Google login, OTP verification with attempt limits, Bucket4j rate limiting, and Jsoup/DOMPurify XSS sanitization",
+      rookworkFeature6:
+        "Cross-platform delivery: React 19 + TypeScript + TailwindCSS v4 web app paired with an Electron desktop build and 26 Flyway database migrations",
+      rookworkSummary:
+        "Rookwork is our flagship Warmdrobe product designed to make teamwork simple and clutter-free. On the backend, it features a modular Spring Boot 4 architecture backed by PostgreSQL, Flyway migrations, AWS S3/SES, WebSocket real-time updates, and hardened API security. On the frontend, it delivers a fast React 19 + TypeScript interface available on both browser and Electron desktop.",
+      rookworkStatusNote:
+        "Note: The server is currently stopped and we are planning to redeploy the project soon.",
       // Zein Team Planner
       zeinTeamPlannerSubtitle:
         "A comprehensive team management tool for student collaboration",
       zeinTeamPlannerDesc:
-        "Zein Team Planner is a project management platform designed specifically for student teams. It streamlines team collaboration, task management, and project tracking to help students work more efficiently together.",
+        "Zein Team Planner is a project management platform designed specifically for student teams. It streamlines team collaboration, task management, and project tracking to help students work more efficiently together. This was my very first complete web application after learning the fundamentals, so I focused heavily on the backend while the HTML/CSS interface was mostly generated with AI (a bit AI-slop, admittedly). Still, I learned a ton from building it, which is why I keep it here as a milestone.",
       zeinTeamPlannerFeature1:
         "Manage task lists (Tasks) and event schedules (Events)",
       zeinTeamPlannerFeature2: "Assign users/responsible persons to each task",
@@ -147,8 +170,21 @@ export const AppProvider = ({ children }) => {
         "The project is a task and event management web application built with ASP.NET Core, Entity Framework, SQL Server, and Bootstrap 5. It provides essential features such as task and event tracking, user assignment, status management, calendar integration, dashboard visualization, and real-time notifications.",
       // Zein IDE
       zeinIDESubtitle: "code editor for programming beginners",
-      zeinIDEDesc:
-        "Zein IDE is an IDE built using the Eclipse Theia framework that runs on both browser and desktop. It offers a modular and customizable coding environment and serves as the foundation for projects like HUTECH IDE, which are tailored for student learning and practice.",
+      zeinIDEDesc: (
+        <>
+          Zein IDE is an IDE built using the Eclipse Theia framework that runs on
+          both browser and desktop. It offers a modular and customizable coding
+          environment and serves as the foundation for projects like{" "}
+          <Link
+            to="/home/hutech-ide"
+            className="underline font-semibold text-[var(--text-primary)] hover:opacity-80"
+          >
+            HUTECH IDE
+          </Link>
+          , which are tailored for student learning and practice.
+        </>
+      ),
+      zeinIDEDemoNotePrefix: "Note: You can also watch this demo directly on",
       zeinIDEFeature1:
         "Code editing with syntax highlighting and basic code suggestions",
       zeinIDEFeature2:
@@ -186,12 +222,12 @@ export const AppProvider = ({ children }) => {
         <>
           Sáng lập{" "}
           <a
-            href="https://kairo.tanas2k4.dev/"
+            href="https://askly.forum/"
             target="_blank"
             rel="noreferrer"
             className="font-semibold hover:underline text-pink-600 transition-colors"
           >
-            Kairo
+            Askly
           </a>{" "}
           và đồng sáng lập{" "}
           <a
@@ -219,6 +255,8 @@ export const AppProvider = ({ children }) => {
       technologies: "Công nghệ",
       // Projects
       myProjects: "Dự án của tôi",
+      rookworkShortDesc:
+        "Nền tảng quản lý dự án và làm việc nhóm đa nền tảng (Web & Desktop)",
       apiForPicSocialWebApp: "API cho ứng dụng web PicSocial",
       forStudentTeamWork: "dành cho làm việc nhóm sinh viên",
       forStudentLearnCode: "Dành cho sinh viên học lập trình",
@@ -241,10 +279,31 @@ export const AppProvider = ({ children }) => {
       overallSummary: "Tổng kết",
       tryLiveDemo: "Demo",
       viewSourceCode: "Mã nguồn",
+      // Rookwork
+      rookworkSubtitle:
+        "Không gian làm việc hợp nhất cho quản lý task, timeline, lịch và cộng tác nhóm thời gian thực",
+      rookworkDesc:
+        "Rookwork là nền tảng quản lý dự án và làm việc nhóm do nhóm Warmdrobe đồng sáng lập, trong đó tôi đảm nhận vai trò Project Lead & Software Engineer. Xây dựng trên Spring Boot 4 (Java 21), PostgreSQL và React 19 + Electron, Rookwork gom Kanban board, List view, Gantt timeline (có phụ thuộc giữa các task), lịch, work log và thông báo real-time vào một không gian thống nhất trên cả web và desktop.",
+      rookworkFeature1:
+        "Đa góc nhìn làm việc: Kanban Board kéo thả, List view, Timeline (Gantt hỗ trợ phụ thuộc task), Calendar và trang Overview tổng quan",
+      rookworkFeature2:
+        "Workflow linh hoạt: trạng thái dự án động, quy tắc chuyển trạng thái (status transitions), loại issue tùy chỉnh, sub-task và giao nhiều người thực hiện",
+      rookworkFeature3:
+        "Cộng tác thời gian thực với thông báo WebSocket, nhật ký hoạt động, work log và bình luận rich-text (TipTap) kèm thả emoji reaction",
+      rookworkFeature4:
+        "Hạ tầng AWS: lưu trữ tệp đính kèm trên AWS S3, gửi lời mời & OTP qua AWS SES, quản lý cấu hình bảo mật bằng Secrets Manager",
+      rookworkFeature5:
+        "Bảo mật chuẩn production: Spring Security với JWT + refresh token, đăng nhập Google, xác thực OTP giới hạn số lần sai, rate limiting bằng Bucket4j và chống XSS bằng Jsoup/DOMPurify",
+      rookworkFeature6:
+        "Đa nền tảng Web & Desktop: React 19 + TypeScript + TailwindCSS v4 đóng gói song song cùng Electron và quản lý schema bằng 26 bản Flyway migration",
+      rookworkSummary:
+        "Rookwork là sản phẩm trọng điểm của nhóm Warmdrobe hướng tới trải nghiệm quản lý nhóm gọn gàng, tập trung. Backend dùng kiến trúc Spring Boot 4 kết hợp PostgreSQL, Flyway, AWS S3/SES, WebSocket real-time và nhiều lớp bảo mật API; Frontend dùng React 19 + TypeScript chạy mượt trên cả trình duyệt lẫn ứng dụng desktop Electron.",
+      rookworkStatusNote:
+        "Lưu ý: Dự án hiện đã dừng server và đang lên kế hoạch triển khai lại.",
       // Zein Team Planner
       zeinTeamPlannerSubtitle: "Công cụ quản lý nhóm toàn diện cho sinh viên",
       zeinTeamPlannerDesc:
-        "Zein Team Planner là nền tảng quản lý dự án được thiết kế dành riêng cho nhóm sinh viên. Nó giúp tối ưu hóa việc cộng tác nhóm, quản lý công việc và theo dõi dự án để sinh viên làm việc hiệu quả hơn.",
+        "Zein Team Planner là nền tảng quản lý dự án được thiết kế dành riêng cho nhóm sinh viên. Nó giúp tối ưu hóa việc cộng tác nhóm, quản lý công việc và theo dõi dự án để sinh viên làm việc hiệu quả hơn. Đây là dự án web application hoàn chỉnh đầu tiên mình làm sau khi học xong kiến thức nền tảng, nên mình chỉ chú trọng vào phần backend, còn giao diện HTML/CSS phần lớn do AI tạo (nên nhìn hơi 'AI slop'). Tuy nhiên đây là dự án đầu tay và mình đã học được rất nhiều từ nó nên vẫn muốn giữ lại ở đây làm kỷ niệm và dấu mốc.",
       zeinTeamPlannerFeature1:
         "Quản lý danh sách công việc (Tasks) và lịch trình sự kiện (Events)",
       zeinTeamPlannerFeature2:
@@ -261,8 +320,21 @@ export const AppProvider = ({ children }) => {
         "Dự án là ứng dụng web quản lý công việc và sự kiện được xây dựng bằng ASP.NET Core, Entity Framework, SQL Server và Bootstrap 5. Nó cung cấp các tính năng thiết yếu như theo dõi công việc và sự kiện, phân công người dùng, quản lý trạng thái, tích hợp lịch, trực quan hóa dashboard và thông báo real-time.",
       // Zein IDE
       zeinIDESubtitle: "trình soạn thảo code dành cho người mới học lập trình",
-      zeinIDEDesc:
-        "Zein IDE là một IDE được xây dựng sử dụng framework Eclipse Theia, chạy trên cả trình duyệt và máy tính. Nó cung cấp môi trường lập trình modular và có thể tùy chỉnh, đóng vai trò nền tảng cho các dự án như HUTECH IDE, được thiết kế riêng cho việc học tập và thực hành của sinh viên.",
+      zeinIDEDesc: (
+        <>
+          Zein IDE là một IDE được xây dựng sử dụng framework Eclipse Theia, chạy
+          trên cả trình duyệt và máy tính. Nó cung cấp môi trường lập trình
+          modular và có thể tùy chỉnh, đóng vai trò nền tảng cho các dự án như{" "}
+          <Link
+            to="/home/hutech-ide"
+            className="underline font-semibold text-[var(--text-primary)] hover:opacity-80"
+          >
+            HUTECH IDE
+          </Link>
+          , được thiết kế riêng cho việc học tập và thực hành của sinh viên.
+        </>
+      ),
+      zeinIDEDemoNotePrefix: "Lưu ý: Bạn cũng có thể xem trực tiếp trên",
       zeinIDEFeature1:
         "Soạn thảo code với syntax highlighting và gợi ý code cơ bản",
       zeinIDEFeature2: "Hỗ trợ nhiều ngôn ngữ lập trình: C/C++, Java và Python",
@@ -271,8 +343,10 @@ export const AppProvider = ({ children }) => {
       zeinIDEFeature4:
         "Chạy mượt mà trên cả phiên bản trình duyệt và ứng dụng desktop",
       zeinIDEFeature5: "Nhiều tùy chọn theme bao gồm chế độ tối và sáng",
+      zeinIDEFeature6:
+        "Tích hợp trợ lý AI hỗ trợ người học định hướng cách viết code và gợi ý giải quyết vấn đề mà không sinh code trực tiếp.",
       zeinIDESummary:
-        "HUTECH IDE là phiên bản tùy chỉnh của Zein IDE, được xây dựng trên Eclipse Theia. Nó chạy trên cả trình duyệt và desktop, hỗ trợ C/C++, Java và Python, bao gồm syntax highlighting, hiển thị lỗi, debug và tùy chọn theme. Nền tảng được thiết kế riêng cho sinh viên Đại học HUTECH để lập trình và học tập thuận tiện hơn.",
+        "Zein IDE là một IDE modular, có thể tùy chỉnh xây dựng trên Eclipse Theia, chạy trên cả trình duyệt và desktop. Nó hỗ trợ C/C++, Java và Python với syntax highlighting, hiển thị lỗi, debug, tùy chọn theme và trợ lý AI hướng dẫn lập trình, đồng thời là nền tảng cho HUTECH IDE.",
       // HUTECH IDE
       hutechIDESubtitle:
         "Nền tảng IDE chuyên biệt cho sinh viên HUTECH thực hành lập trình",

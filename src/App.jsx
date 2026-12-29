@@ -9,11 +9,13 @@ import { useEffect, useState, useRef } from "react";
 import gsap from "gsap";
 import { AppProvider, useApp } from "./context/AppContext";
 import HomeTabbedLayout from "./components/HomeTabbedLayout";
+import Rookwork from "./projects/Rookwork";
 import ZeinTeamPlanner from "./projects/ZeinTeamPlanner";
 import ZeinIDE from "./projects/ZeinIDE";
 import HutechIDE from "./projects/HutechIDE";
 import { BiArrowBack } from "react-icons/bi";
-import { FiSun, FiMoon } from "react-icons/fi";
+import { BsSnow } from "react-icons/bs";
+import SnowfallOverlay from "./components/winter/SnowfallOverlay";
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -26,7 +28,7 @@ function ScrollToTop() {
 }
 
 function SubPageHeader() {
-  const { language, toggleLanguage, isDark, toggleTheme } = useApp();
+  const { language, toggleLanguage, isDark, toggleTheme, snowEnabled, toggleSnow } = useApp();
   return (
     <header className="sticky top-0 left-0 right-0 h-16 bg-[var(--bg-header)] backdrop-blur-md z-50 border-b border-[var(--border-primary)] transition-all duration-300">
       <div className="max-w-5xl mx-auto w-full h-full flex items-center justify-between px-8">
@@ -41,20 +43,42 @@ function SubPageHeader() {
         </Link>
 
         <div className="flex items-center gap-3">
+          {/* Snow Toggle — transparent background matching Home */}
           <button
             type="button"
-            role="switch"
-            aria-checked={isDark}
-            onClick={toggleTheme}
-            aria-label={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
-            className="h-7 w-7 flex items-center justify-center border border-[var(--border-primary)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer transition-colors"
+            onClick={toggleSnow}
+            title={
+              snowEnabled
+                ? language === "en" ? "Pause snowfall" : "Tắt tuyết rơi"
+                : language === "en" ? "Enable snowfall" : "Bật tuyết rơi"
+            }
+            aria-label={snowEnabled ? "Pause snowfall" : "Enable snowfall"}
+            className={`h-8 w-8 flex items-center justify-center rounded-none bg-transparent border-0 transition-all cursor-pointer ${
+              snowEnabled
+                ? "text-[var(--text-primary)] hover:opacity-75"
+                : "text-[var(--text-muted)] opacity-50 hover:opacity-100"
+            }`}
           >
-            {isDark ? <FiSun size={14} /> : <FiMoon size={14} />}
+            <BsSnow size={15} />
           </button>
-          <div className="h-4 w-px bg-[var(--border-primary)]" />
+
+          {/* Circular Dark/Light Button — glows warm yellow in Dark mode */}
+          <button
+            type="button"
+            aria-pressed={isDark}
+            onClick={toggleTheme}
+            title={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
+            aria-label={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
+            className={`h-5 w-5 rounded-full border-0 cursor-pointer transition-all duration-300 hover:scale-110 ${
+              isDark
+                ? "bg-[#ffd166] shadow-[0_0_12px_3px_rgba(255,209,102,0.85)]"
+                : "bg-neutral-800/80 hover:bg-neutral-900"
+            }`}
+          />
+
           <button
             onClick={toggleLanguage}
-            className="text-xs font-bold font-mono border border-[var(--border-primary)] px-2.5 py-1 rounded-none text-[var(--text-primary)] hover:opacity-80 cursor-pointer"
+            className="text-xs font-bold font-mono px-2.5 py-1 rounded-none text-[var(--text-primary)] hover:opacity-75 cursor-pointer bg-transparent border-0"
           >
             {language === "en" ? "VI" : "EN"}
           </button>
@@ -65,10 +89,13 @@ function SubPageHeader() {
 }
 
 function AppContent() {
+  const { isDark, snowEnabled } = useApp();
   const location = useLocation();
   const [displayLocation, setDisplayLocation] = useState(location);
   const [activeTab, setActiveTab] = useState("home");
   const curtainRef = useRef(null);
+  const lamp1Ref = useRef(null);
+  const lamp2Ref = useRef(null);
   const isFirstRender = useRef(true);
 
   // Sync tab state from URL hash on load/hashchange based on displayLocation
@@ -87,9 +114,10 @@ function AppContent() {
 
   const getRouteIndex = (path) => {
     if (path === "/" || path === "/home") return 0;
-    if (path.includes("zein-teamplanner")) return 1;
-    if (path.includes("zein-ide")) return 2;
-    if (path.includes("hutech-ide")) return 3;
+    if (path.includes("rookwork")) return 1;
+    if (path.includes("zein-teamplanner")) return 2;
+    if (path.includes("zein-ide")) return 3;
+    if (path.includes("hutech-ide")) return 4;
     return 1;
   };
 
@@ -150,6 +178,13 @@ function AppContent() {
   return (
     <>
       <ScrollToTop />
+      {/* Global Full-screen Parallax Snowfall (synced across Home & all Project detail pages) */}
+      <SnowfallOverlay
+        enabled={snowEnabled}
+        isDark={isDark}
+        lampRefs={isSubPage ? [] : [lamp1Ref, lamp2Ref]}
+      />
+
       {/* Dynamic Background Radial Gradients */}
       <div
         className="fixed -z-10 min-h-screen w-full transition-colors duration-500"
@@ -178,6 +213,8 @@ function AppContent() {
                 <HomeTabbedLayout
                   activeTab={activeTab}
                   setActiveTab={setActiveTab}
+                  lamp1Ref={lamp1Ref}
+                  lamp2Ref={lamp2Ref}
                 />
               }
             />
@@ -187,11 +224,14 @@ function AppContent() {
                 <HomeTabbedLayout
                   activeTab={activeTab}
                   setActiveTab={setActiveTab}
+                  lamp1Ref={lamp1Ref}
+                  lamp2Ref={lamp2Ref}
                 />
               }
             />
 
             {/* Projects Detail Pages */}
+            <Route path="/home/rookwork" element={<Rookwork />} />
             <Route path="/home/zein-teamplanner" element={<ZeinTeamPlanner />} />
             <Route path="/home/zein-ide" element={<ZeinIDE />} />
             <Route path="/home/hutech-ide" element={<HutechIDE />} />

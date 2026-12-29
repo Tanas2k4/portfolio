@@ -4,9 +4,9 @@ import { useAutoAnimate } from "@formkit/auto-animate/react";
 import { BiChevronLeft, BiChevronRight, BiLinkExternal } from "react-icons/bi";
 import { BsGithub } from "react-icons/bs";
 import { useApp } from "../context/AppContext";
-import { getTechStyle } from "../utils/techStyles";
 import { updateSEO } from "../utils/seo";
 import Button from "./ui/Button";
+import TechBadge from "./ui/TechBadge";
 
 const ProjectLayout = ({
   title,
@@ -16,6 +16,8 @@ const ProjectLayout = ({
   images = [],
   features = [],
   summaryText,
+  videoEmbedUrl,
+  statusNote,
   demoLink,
   sourceLink,
   footerNav,
@@ -26,9 +28,15 @@ const ProjectLayout = ({
   const [parent] = useAutoAnimate();
 
   useEffect(() => {
+    const metaDesc =
+      typeof description === "string"
+        ? description
+        : typeof subtitle === "string"
+          ? subtitle
+          : `${title} project by Trần Trọng Tấn`;
     updateSEO({
       title: `${title} | Trần Trọng Tấn`,
-      description: description || subtitle,
+      description: metaDesc,
       path: pathname,
       lang: language,
     });
@@ -51,7 +59,7 @@ const ProjectLayout = ({
 
   useEffect(() => {
     const handleScroll = () => {
-      const sections = ["overview", "tech-stack", "key-features", "screenshots"];
+      const sections = ["overview", "tech-stack", "key-features", "demo", "screenshots"];
       const scrollPosition = window.scrollY + 150;
 
       for (const sectionId of sections) {
@@ -74,6 +82,7 @@ const ProjectLayout = ({
     { id: "overview", label: t.overview || "Overview" },
     { id: "tech-stack", label: t.techStack || "Tech Stack" },
     ...(features.length > 0 ? [{ id: "key-features", label: t.keyFeatures || "Key Features" }] : []),
+    ...(videoEmbedUrl ? [{ id: "demo", label: "Demo" }] : []),
     ...(images.length > 0 ? [{ id: "screenshots", label: language === "en" ? "Screenshots" : "Hình ảnh" }] : []),
   ];
 
@@ -185,14 +194,7 @@ const ProjectLayout = ({
             </div>
             <div className="flex flex-wrap gap-2">
               {technologies.map((tech) => (
-                <span
-                  key={tech}
-                  className={`px-3 py-1 text-xs font-mono tracking-tight border rounded-none ${getTechStyle(
-                    tech
-                  )}`}
-                >
-                  {tech}
-                </span>
+                <TechBadge key={tech} tech={tech} size="md" />
               ))}
             </div>
           </section>
@@ -224,12 +226,40 @@ const ProjectLayout = ({
           </section>
         )}
 
+        {/* Demo Video Embed Section */}
+        {videoEmbedUrl && (
+          <section id="demo" className="mb-12 scroll-mt-28">
+            <div className="flex items-center gap-2 mb-4">
+              <h2 className="text-xs font-mono text-[var(--text-muted)] font-semibold">
+                04 / Demo
+              </h2>
+            </div>
+            <div className="w-full aspect-video overflow-hidden border border-[var(--border-primary)] bg-black">
+              <iframe
+                src={videoEmbedUrl}
+                title={`${title} Demo Video`}
+                className="w-full h-full border-0"
+                allow="autoplay; encrypted-media; fullscreen"
+                allowFullScreen
+                loading="lazy"
+              />
+            </div>
+            {statusNote && (
+              <p className="mt-3 text-xs sm:text-sm font-mono text-[var(--text-muted)] border-l-2 border-amber-500/80 pl-3 py-1 bg-[var(--bg-card-soft)]">
+                {statusNote}
+              </p>
+            )}
+          </section>
+        )}
+
         {/* Screenshots / Images Section with Clean Subtle Image Frame Border */}
         {images.length > 0 && (
           <section id="screenshots" className="mb-12 scroll-mt-28">
             <div className="flex items-center gap-2 mb-4">
               <h2 className="text-xs font-mono text-[var(--text-muted)] font-semibold">
-                {language === "en" ? "04 / Screenshots" : "04 / Hình ảnh"}
+                {videoEmbedUrl
+                  ? language === "en" ? "05 / Screenshots" : "05 / Hình ảnh"
+                  : language === "en" ? "04 / Screenshots" : "04 / Hình ảnh"}
               </h2>
             </div>
             <div className="space-y-6">

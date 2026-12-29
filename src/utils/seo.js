@@ -1,7 +1,7 @@
 const SITE_URL = "https://tanas2k4.dev";
 const DEFAULT_TITLE = "Trần Trọng Tấn | Software Engineer & Backend Developer";
 const DEFAULT_DESCRIPTION =
-  "Portfolio of Trần Trọng Tấn (tanas2k4) — Final-year Software Engineering student at HUTECH University, creator of Kairo and co-creator of Rookwork, specializing in backend development with .NET and Spring Boot.";
+  "Portfolio of Trần Trọng Tấn (tanas2k4) — Final-year Software Engineering student at HUTECH University, creator of askly and co-creator of Rookwork, specializing in backend development with .NET and Spring Boot.";
 
 function upsertMeta(selector, attributes) {
   let el = document.head.querySelector(selector);

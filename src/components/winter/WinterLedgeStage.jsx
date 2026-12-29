@@ -814,10 +814,76 @@ const WinterLedgeStage = ({
       ctx.arc(0, headY, headR, 0, Math.PI * 2);
       ctx.fill();
 
-      // Scarf
+      // Cozy curved knitted scarf with shadow, stripes, knot & fringe tassels
+      const scarfY = headY + headR * 0.68;
+      const scarfHalfW = headR * 0.94;
+      const scarfH = 4.6;
+      const knotX = headR * 0.34;
+      const tailW = 4.8;
+      const tailLen = 11.5;
+
+      // Soft shadow beneath scarf onto body
+      ctx.save();
+      ctx.fillStyle = dark ? "rgba(15, 23, 42, 0.28)" : "rgba(71, 85, 105, 0.22)";
+      ctx.beginPath();
+      ctx.moveTo(-scarfHalfW, scarfY + scarfH - 0.5);
+      ctx.quadraticCurveTo(0, scarfY + scarfH + 2.4, scarfHalfW, scarfY + scarfH - 0.5);
+      ctx.lineTo(scarfHalfW, scarfY + scarfH + 1.2);
+      ctx.quadraticCurveTo(0, scarfY + scarfH + 4, -scarfHalfW, scarfY + scarfH + 1.2);
+      ctx.closePath();
+      ctx.fill();
+
+      // Draped hanging tail (slightly tilted outward for natural flow)
+      ctx.save();
+      ctx.translate(knotX + 1.5, scarfY + scarfH * 0.6);
+      ctx.rotate(-0.14);
       ctx.fillStyle = scarf;
-      ctx.fillRect(-headR * 0.92, headY + headR * 0.62, headR * 1.84, 4.2);
-      ctx.fillRect(headR * 0.35, headY + headR * 0.62, 4.2, 11);
+      ctx.beginPath();
+      ctx.roundRect(-tailW / 2, 0, tailW, tailLen, 1.8);
+      ctx.fill();
+      // Subtle stripe on tail
+      ctx.fillStyle = "rgba(255, 255, 255, 0.68)";
+      ctx.fillRect(-tailW / 2 + 0.3, tailLen - 4.4, tailW - 0.6, 1.6);
+      // Fringe tassels at bottom of tail
+      ctx.strokeStyle = scarf;
+      ctx.lineWidth = 1.05;
+      ctx.lineCap = "round";
+      for (const tx of [-1.5, 0, 1.5]) {
+        ctx.beginPath();
+        ctx.moveTo(tx, tailLen - 0.2);
+        ctx.lineTo(tx, tailLen + 2.6);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Main curved neck wrap
+      ctx.fillStyle = scarf;
+      ctx.beginPath();
+      ctx.moveTo(-scarfHalfW, scarfY);
+      ctx.quadraticCurveTo(0, scarfY + 2.6, scarfHalfW, scarfY);
+      ctx.arc(scarfHalfW, scarfY + scarfH / 2, scarfH / 2, -Math.PI / 2, Math.PI / 2);
+      ctx.quadraticCurveTo(0, scarfY + scarfH + 2.6, -scarfHalfW, scarfY + scarfH);
+      ctx.arc(-scarfHalfW, scarfY + scarfH / 2, scarfH / 2, Math.PI / 2, -Math.PI / 2);
+      ctx.closePath();
+      ctx.fill();
+
+      // Subtle light woven stripe on neck wrap
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.55)";
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.moveTo(-scarfHalfW + 1.5, scarfY + scarfH * 0.52);
+      ctx.quadraticCurveTo(0, scarfY + scarfH * 0.52 + 2.3, scarfHalfW - 1.5, scarfY + scarfH * 0.52);
+      ctx.stroke();
+
+      // Cozy rounded scarf knot
+      ctx.fillStyle = scarf;
+      ctx.beginPath();
+      ctx.roundRect(knotX - 1.4, scarfY - 0.2, 5.4, scarfH + 1.4, 2.2);
+      ctx.fill();
+      ctx.strokeStyle = "rgba(0, 0, 0, 0.16)";
+      ctx.lineWidth = 0.7;
+      ctx.stroke();
+      ctx.restore();
 
       // Eyes & carrot nose
       ctx.fillStyle = "#1e242e";

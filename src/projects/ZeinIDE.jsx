@@ -26,6 +26,21 @@ const ZeinIDE = () => {
         t.zeinIDEFeature6,
       ]}
       summaryText={t.zeinIDESummary}
+      videoEmbedUrl="https://www.youtube.com/embed/SQ1TVDpBqGw?start=5"
+      statusNote={
+        <>
+          {t.zeinIDEDemoNotePrefix}{" "}
+          <a
+            href="https://www.youtube.com/watch?v=SQ1TVDpBqGw&t=5s"
+            target="_blank"
+            rel="noreferrer"
+            className="underline font-semibold text-[var(--text-primary)] hover:opacity-80"
+          >
+            YouTube
+          </a>
+          .
+        </>
+      }
       demoLink="https://www.youtube.com/watch?v=SQ1TVDpBqGw&t=5s"
       footerNav={{
         left: { to: "/home/zein-teamplanner", label: "Zein Team Planner" },

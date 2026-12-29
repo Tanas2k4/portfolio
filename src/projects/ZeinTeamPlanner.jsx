@@ -26,6 +26,7 @@ const ZeinTeamPlanner = () => {
       demoLink="#"
       sourceLink="https://github.com/Tanas2k4/ZEIN_TeamPlanner"
       footerNav={{
+        left: { to: "/home/rookwork", label: "Rookwork" },
         right: { to: "/home/zein-ide", label: "Zein IDE" }
       }}
     />

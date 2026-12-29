@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useApp } from "../context/AppContext";
 import { useAutoAnimate } from "@formkit/auto-animate/react";
 import { PiBuildingsFill } from "react-icons/pi";
@@ -6,7 +6,6 @@ import { FiGift } from "react-icons/fi";
 import { BsSnow } from "react-icons/bs";
 import { updateSEO } from "../utils/seo";
 import WinterLedgeStage from "./winter/WinterLedgeStage";
-import SnowfallOverlay from "./winter/SnowfallOverlay";
 import { SantaHat } from "./winter/winterArt";
 
 import Intro from "./Intro";
@@ -17,13 +16,11 @@ import Contact from "./Contact";
 import avatarIntro from "../assets/avt.jpg";
 import portfolioBanner from "../assets/background.jpg";
 
-function HomeTabbedLayout({ activeTab, setActiveTab }) {
+function HomeTabbedLayout({ activeTab, setActiveTab, lamp1Ref, lamp2Ref }) {
   const { language, toggleLanguage, isDark, toggleTheme, snowEnabled, toggleSnow, t } = useApp();
   const [parent] = useAutoAnimate();
   const [navParent] = useAutoAnimate();
   const [summonCount, setSummonCount] = useState(0);
-  const lamp1Ref = useRef(null);
-  const lamp2Ref = useRef(null);
 
   const navLinks = [
     { key: "home", label: t.home },
@@ -43,8 +40,8 @@ function HomeTabbedLayout({ activeTab, setActiveTab }) {
         title: "Trần Trọng Tấn | Software Engineer & Backend Developer",
         description:
           language === "vi"
-            ? "Portfolio của Trần Trọng Tấn (tanas2k4) — Sinh viên năm cuối Kỹ thuật Phần mềm tại HUTECH, sáng lập Kairo và đồng sáng lập Rookwork, chuyên backend .NET và Spring Boot."
-            : "Portfolio of Trần Trọng Tấn (tanas2k4) — Final-year Software Engineering student at HUTECH University, creator of Kairo and co-creator of Rookwork, specializing in backend development with .NET and Spring Boot.",
+            ? "Portfolio của Trần Trọng Tấn (tanas2k4) — Sinh viên năm cuối Kỹ thuật Phần mềm tại HUTECH, sáng lập Askly và đồng sáng lập Rookwork, chuyên backend .NET và Spring Boot."
+            : "Portfolio of Trần Trọng Tấn (tanas2k4) — Final-year Software Engineering student at HUTECH University, creator of askly and co-creator of Rookwork, specializing in backend development with .NET and Spring Boot.",
       },
       projects: {
         title:
@@ -80,13 +77,6 @@ function HomeTabbedLayout({ activeTab, setActiveTab }) {
 
   return (
     <div className="w-full theme-surface min-h-screen flex flex-col">
-      {/* Full-screen Parallax Snowfall (warm golden glow when crossing lamp cones in dark mode) */}
-      <SnowfallOverlay
-        enabled={snowEnabled}
-        isDark={isDark}
-        lampRefs={[lamp1Ref, lamp2Ref]}
-      />
-
       {/* Full-width Banner Image spanning 100% of viewport */}
       <div className="w-full h-56 relative overflow-hidden">
         <img

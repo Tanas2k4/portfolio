@@ -45,6 +45,24 @@ export const getTechStyle = (tech) => {
   if (norm.includes("python")) {
     return "bg-emerald-50 text-emerald-800 border-emerald-200 font-semibold";
   }
+  if (norm.includes("spring")) {
+    return "bg-emerald-50 text-emerald-800 border-emerald-200 font-semibold";
+  }
+  if (norm.includes("postgres")) {
+    return "bg-sky-50 text-sky-900 border-sky-200 font-semibold";
+  }
+  if (norm.includes("flyway")) {
+    return "bg-rose-50 text-rose-900 border-rose-200 font-semibold";
+  }
+  if (norm.includes("aws")) {
+    return "bg-amber-50 text-amber-900 border-amber-200 font-semibold";
+  }
+  if (norm.includes("react")) {
+    return "bg-cyan-50 text-cyan-900 border-cyan-200 font-semibold";
+  }
+  if (norm.includes("websocket")) {
+    return "bg-violet-50 text-violet-800 border-violet-200 font-semibold";
+  }
   if (norm.includes("java")) {
     return "bg-red-50 text-red-800 border-red-200 font-semibold";
   }

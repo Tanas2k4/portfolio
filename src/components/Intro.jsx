@@ -9,6 +9,7 @@ import { IoCloseOutline } from "react-icons/io5";
 
 import aw from "../assets/aw.png";
 import aw1 from "../assets/aw1.png";
+import aw2 from "../assets/aw2.png";
 
 const cc1 = "/cv/cc1.pdf";
 const cc2 = "/cv/cc2.pdf";
@@ -23,12 +24,12 @@ const Intro = ({ setActiveTab }) => {
   const stats = [
     {
       id: "projects",
-      value: "3+",
+      value: "5+",
       label: t.abProjects,
     },
     {
       id: "awards",
-      value: "2+",
+      value: "3+",
       label: t.abAwards,
       preview: [
         {
@@ -40,6 +41,11 @@ const Intro = ({ setActiveTab }) => {
           name: "HDBank Hackathon 2024",
           date: "2024",
           image: aw1,
+        },
+        {
+          name: "HUTECH Individual Programming Contest 09/2024",
+          date: "2024",
+          image: aw2,
         },
       ],
     },

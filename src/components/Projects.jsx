@@ -6,14 +6,34 @@ import zeinTeamPlannerImg from "../assets/zein-teamplanner.png";
 import zeinIdeImg from "../assets/zein-ide.png";
 import hutechIdeImg from "../assets/hutech-ide.png";
 import picsocailApi from "../assets/picSocialApi.png";
+import rookworkLogo from "../assets/rookwork-logo.png";
 
-import { getTechStyle } from "../utils/techStyles";
+import TechBadge from "./ui/TechBadge";
 
 const Projects = () => {
   const { language, t } = useApp();
   const [parent] = useAutoAnimate();
 
   const projectsData = [
+    {
+      image: rookworkLogo,
+      isLogo: true,
+      title: "Rookwork",
+      category: "web-desktop",
+      categoryLabel: "Web / Desktop",
+      descriptionKey: "rookworkShortDesc",
+      description: "Unified team & project management workspace",
+      technologies: [
+        "Spring Boot 4",
+        "PostgreSQL",
+        "WebSocket",
+        "AWS S3 / SES",
+        "React 19",
+        "Electron 28",
+      ],
+      link: "/home/rookwork",
+      isExternal: false,
+    },
     {
       image: picsocailApi,
       title: "PicSocial API",
@@ -96,12 +116,18 @@ const Projects = () => {
                 className="group flex flex-col md:flex-row gap-6 p-4 border theme-card transition-all duration-350 hover:border-[var(--text-muted)]"
               >
                 {/* Thumbnail Box */}
-                <div className="relative w-full md:w-48 aspect-video md:aspect-auto md:h-28 overflow-hidden bg-[var(--bg-secondary)] border border-[var(--border-subtle)] flex-shrink-0">
+                <div
+                  className={`relative w-full md:w-48 aspect-video md:aspect-auto md:h-28 overflow-hidden border border-[var(--border-subtle)] flex-shrink-0 ${
+                    project.isLogo ? "bg-white p-4" : "bg-[var(--bg-secondary)]"
+                  }`}
+                >
                   <img
                     src={project.image}
                     alt={project.title}
                     loading="lazy"
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    className={`w-full h-full transition-transform duration-500 group-hover:scale-105 ${
+                      project.isLogo ? "object-contain" : "object-cover"
+                    }`}
                   />
                   <div className="absolute top-2 right-2 bg-black/60 backdrop-blur-md px-2 py-0.5 rounded-none text-[10px] font-medium text-white">
                     {project.categoryLabel}
@@ -148,12 +174,7 @@ const Projects = () => {
                     {/* Tech Badges */}
                     <div className="flex flex-wrap gap-1.5">
                       {project.technologies.map((tech) => (
-                        <span
-                          key={tech}
-                          className={`px-2 py-0.5 text-[10px] font-mono tracking-tighter rounded-none border ${getTechStyle(tech)}`}
-                        >
-                          {tech}
-                        </span>
+                        <TechBadge key={tech} tech={tech} size="sm" />
                       ))}
                     </div>
 
