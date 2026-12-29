@@ -153,17 +153,17 @@ export function createInitialFs() {
                     true
                   ),
                   "2025-ide-era.md": file(
-                    `# 2025 · AWS & IDE Era
+                    `# 2025 · IDE Era
 
-- Software Engineer Intern @ AWS.
 - Built Zein IDE on Eclipse Theia & Electron (C/C++, Java, Python) with an AI learning assistant.
 - Customized fork into HUTECH IDE for university students.
 `,
                     true
                   ),
                   "2026-rookwork-askly.md": file(
-                    `# 2026 · MebiSoft, Rookwork & askly
+                    `# 2026 · AWS, MebiSoft, Rookwork & askly
 
+- Software Engineer Intern @ AWS.
 - QC/Tester Intern @ MebiSoft.
 - Project Lead & co-creator of Rookwork (Spring Boot 4, PostgreSQL, Flyway, AWS, React 19, Electron).
 - Creator of askly (https://askly.forum/).

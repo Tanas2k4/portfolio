@@ -984,8 +984,8 @@ const InteractiveTerminal = ({ isOpen, onClose, onSummonSanta }) => {
             <div className="space-y-1">
               <div><span className="text-amber-300 font-bold">[2022]</span> HUTECH University — B.Eng. Software Engineering</div>
               <div><span className="text-amber-300 font-bold">[2024]</span> Zein Team Planner &amp; 3 awards (DB Design Champion, HDBank Hackathon, Olympic 09/2024)</div>
-              <div><span className="text-amber-300 font-bold">[2025]</span> AWS · Software Engineer Intern · Zein IDE → HUTECH IDE</div>
-              <div><span className="text-amber-300 font-bold">[2026]</span> MebiSoft · QC/Tester Intern · Rookwork · askly (askly.forum)</div>
+              <div><span className="text-amber-300 font-bold">[2025]</span> Zein IDE → HUTECH IDE</div>
+              <div><span className="text-amber-300 font-bold">[2026]</span> AWS (Software Engineer Intern) · MebiSoft (QC/Tester Intern) · Rookwork · askly (askly.forum)</div>
               <div className="opacity-65 pt-0.5">Tip: `cd career && ls` for individual notes.</div>
             </div>
           ),
